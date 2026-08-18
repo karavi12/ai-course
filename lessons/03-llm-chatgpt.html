@@ -2,8 +2,8 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="copyright" content="© 2026 וובס. כל הזכויות שמורות.">
-<meta name="author" content="וובס">
+<meta name="copyright" content="© 2026 כרמית גפני. כל הזכויות שמורות.">
+<meta name="author" content="כרמית גפני">
 <meta name="rights" content="All Rights Reserved">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>שיעור 3 · מודלי שפה והיכרות עם ChatGPT</title>
@@ -316,18 +316,31 @@
   ::selection { background: rgba(242,183,5,.45); color: #16192B; }
   img, video { -webkit-user-drag: none; user-drag: none; }
   #cr-badge {
-    position: fixed; inset-inline-start: 12px; bottom: 10px;
+    position: fixed; inset-inline-start: 16px; bottom: 14px;
     z-index: 2147483647; pointer-events: none;
     font-family: 'Assistant', Arial, sans-serif;
-    font-size: 11px; line-height: 1.4; direction: rtl;
-    color: #16192B; background: rgba(255,255,255,.78);
-    border: 1px solid rgba(22,25,43,.14); border-radius: 7px;
-    padding: 4px 9px; backdrop-filter: blur(4px);
-    max-width: 78vw; opacity: .82;
+    font-size: 14px; font-weight: 700; line-height: 1.4; direction: rtl;
+    color: #0A4F47; background: rgba(255,255,255,.94);
+    border: 1.5px solid rgba(15,110,99,.42); border-radius: 9px;
+    padding: 7px 14px; backdrop-filter: blur(5px);
+    box-shadow: 0 3px 12px rgba(22,25,43,.16);
+    max-width: 82vw; opacity: 1;
+  }
+
+  /* סימן מים אלכסוני פרוס — לשינוי עוצמה: ערכי את opacity בשורה הבאה (0.35 חלש · 1 חזק) */
+  #cr-mark {
+    position: fixed; inset: 0; z-index: 2147483646;
+    pointer-events: none; opacity: .75;
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNDAiIGhlaWdodD0iMjAwIiB2aWV3Qm94PSIwIDAgMzQwIDIwMCI+Cjx0ZXh0IHg9IjE3MCIgeT0iMTAwIiBmb250LWZhbWlseT0iQXNzaXN0YW50LCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOSIgZm9udC13ZWlnaHQ9IjYwMCIKIGZpbGw9IiMxNjE5MkIiIGZpbGwtb3BhY2l0eT0iMC4wODUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRpcmVjdGlvbj0icnRsIgogdHJhbnNmb3JtPSJyb3RhdGUoLTI4IDE3MCAxMDApIj7CqSAyMDI2INeb16jXnteZ16og15LXpNeg15k8L3RleHQ+Cjwvc3ZnPg==");
+    background-repeat: repeat; background-size: 340px 200px;
+  }
+  @media (max-width: 600px) {
+    #cr-mark { background-size: 240px 145px; }
+    #cr-badge { font-size: 12px; padding: 6px 11px; }
   }
   @media print {
     body::before {
-      content: "© 2026 וובס · כל הזכויות שמורות · webs.co.il";
+      content: "© 2026 כרמית גפני · כל הזכויות שמורות";
       position: fixed; inset: 0; z-index: 9999;
       display: grid; place-items: center;
       font-size: 46px; color: rgba(15,110,99,.14);
@@ -336,12 +349,13 @@
   }
 </style>
 
-<div id="cr-badge">© 2026 וובס · כל הזכויות שמורות</div>
+<div id="cr-mark"></div>
+<div id="cr-badge">© 2026 כרמית גפני · כל הזכויות שמורות</div>
 
 <script>
 (function () {
   "use strict";
-  var NOTICE = "התוכן מוגן בזכויות יוצרים © 2026 וובס. העתקה, הפצה או שימוש מסחרי אסורים ללא אישור בכתב.";
+  var NOTICE = "התוכן מוגן בזכויות יוצרים © 2026 כרמית גפני. העתקה, הפצה או שימוש מסחרי אסורים ללא אישור בכתב.";
   var shown = false;
   function warn() {
     if (shown) return;
@@ -378,7 +392,7 @@
     document.querySelectorAll("img, video").forEach(function (el) { el.draggable = false; });
   });
 
-  console.log("%c© 2026 וובס — כל הזכויות שמורות · webs.co.il",
+  console.log("%c© 2026 כרמית גפני — כל הזכויות שמורות",
     "background:#0F6E63;color:#fff;padding:6px 12px;border-radius:4px;font-size:13px");
 })();
 </script>
