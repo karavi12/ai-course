@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="copyright" content="© 2026 וובס. כל הזכויות שמורות.">
+<meta name="author" content="וובס">
+<meta name="rights" content="All Rights Reserved">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>שיעור 2 · תחומי היישום של הבינה המלאכותית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700;800&family=Suez+One&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2a1d16; --ink-soft:#5a4636; --paper:#faf3e7; --paper-2:#fffdf7;
+    --line:#e8d8c0; --brand:#b14a2f; --brand-2:#8a3520; --accent:#2f7d62;
+    --accent-soft:#dcefe7; --gold:#b9852a; --gold-soft:#f6e9cf;
+    --good:#3f7d3f; --good-soft:#e6f0e0; --story:#2b5f74; --story-soft:#dfecf1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Assistant",sans-serif;
+    background:radial-gradient(1200px 600px at 88% -12%, #f3e0cf 0%, transparent 60%),radial-gradient(900px 520px at -12% 112%, #dcefe7 0%, transparent 55%),var(--paper);
+    color:var(--ink);overflow:hidden;}
+  .deck{height:100vh;width:100vw;position:relative}
+  .slide{position:absolute;inset:0;display:none;padding:clamp(24px,4vh,46px) clamp(28px,5vw,90px) clamp(70px,9vh,86px);flex-direction:column;animation:fade .5s ease both;overflow-y:auto;}
+  .slide.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .meta{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;flex-shrink:0}
+  .tag{font-size:.8rem;font-weight:700;padding:6px 15px;border-radius:8px;background:var(--brand);color:#fff}
+  .tag.time{background:var(--gold-soft);color:var(--gold)}
+  .tag.ghost{background:transparent;color:var(--ink-soft);border:1.5px solid var(--line)}
+  .tag.st{background:var(--story);color:#fff}
+  .body{margin:auto 0;max-width:1180px;width:100%}
+  h1.title{font-family:"Suez One",serif;font-weight:400;font-size:clamp(2.2rem,5.4vw,4.5rem);line-height:1.08;color:var(--brand-2)}
+  .sub{font-size:clamp(1.05rem,2vw,1.5rem);color:var(--ink-soft);margin-top:16px;font-weight:400;max-width:840px;line-height:1.5}
+  h2.head{font-family:"Suez One",serif;font-weight:400;font-size:clamp(1.5rem,3.2vw,2.6rem);line-height:1.16;color:var(--brand);margin-bottom:14px}
+  .read{font-size:clamp(1.06rem,1.7vw,1.4rem);line-height:1.62;color:var(--ink);max-width:1080px}
+  .read p{margin-bottom:13px;animation:pop .5s ease both} .read p:last-child{margin-bottom:0}
+  .read b{color:var(--brand-2)} .read .q{color:var(--accent);font-weight:700}
+  .story{position:relative;background:var(--story-soft);border:1px solid #c3dae3;border-radius:16px;padding:23px 26px 20px;margin:16px 0 6px;animation:pop .5s ease both;box-shadow:0 10px 30px -18px rgba(43,95,116,.5)}
+  .story::before{content:"\1F4D6  \05E1\05D9\05E4\05D5\05E8 \05D0\05DE\05D9\05EA\05D9";position:absolute;top:-13px;right:22px;background:var(--story);color:#fff;font-size:.78rem;font-weight:800;padding:5px 14px;border-radius:8px}
+  .story .yr{font-size:.82rem;font-weight:700;color:var(--story);opacity:.9;margin-bottom:7px}
+  .story p{font-size:clamp(1.04rem,1.7vw,1.36rem);line-height:1.62;color:var(--ink);margin-bottom:11px} .story p:last-child{margin-bottom:0}
+  .story b{color:var(--story)}
+  .story .moral{margin-top:13px;padding-top:12px;border-top:1px dashed #a9cad6;font-weight:700;color:var(--story)} .story .moral::before{content:"\1F4A1 ";}
+  ul.points{list-style:none;display:flex;flex-direction:column;gap:10px;margin:6px 0}
+  ul.points li{position:relative;padding:12px 50px 12px 20px;background:var(--paper-2);border:1px solid var(--line);border-radius:12px;font-size:clamp(1.02rem,1.65vw,1.32rem);line-height:1.5;animation:pop .5s ease both}
+  ul.points li::before{content:"";position:absolute;right:18px;top:20px;width:13px;height:13px;border-radius:3px;background:var(--brand)}
+  ul.points li b{color:var(--brand-2)}
+  ul.points.warm li::before{background:var(--gold)} ul.points.good li::before{background:var(--accent)}
+  ul.num{counter-reset:n} ul.num li{padding-right:58px}
+  ul.num li::before{counter-increment:n;content:counter(n);width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.9rem;right:15px;top:13px;background:var(--brand)}
+  ul.num.warm li::before{background:var(--gold)} ul.points.good.num li::before{background:var(--accent)}
+  .callout{border-right:7px solid var(--gold);background:var(--gold-soft);border-radius:12px;padding:17px 23px;margin:14px 0 6px;font-size:clamp(1.04rem,1.7vw,1.34rem);line-height:1.55;animation:pop .5s ease both}
+  .callout.good{border-right-color:var(--accent);background:var(--accent-soft)}
+  .callout.brand{border-right-color:var(--brand);background:#f6e2da}
+  .callout .k{display:block;font-weight:800;color:var(--gold);margin-bottom:6px;font-size:1.06rem}
+  .callout.good .k{color:var(--accent)} .callout.brand .k{color:var(--brand-2)}
+  .callout .q{color:var(--brand);font-weight:700} .callout.brand .q{color:var(--brand-2)}
+  .demo{display:flex;flex-direction:column;margin:8px 0;animation:pop .5s ease both}
+  .prompt{background:#241410;color:#fbeee6;border-radius:12px 12px 0 0;padding:15px 20px 17px;font-size:clamp(1rem,1.65vw,1.3rem);line-height:1.5;position:relative}
+  .prompt.solo{border-radius:12px}
+  .prompt::before{content:"\05DE\05E7\05DC\05D9\05D3\05D9\05DD \05DC\002D Gemini";position:absolute;top:-12px;right:18px;background:var(--brand);color:#fff;font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:7px}
+  .resp{background:var(--paper-2);border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;padding:15px 20px;font-size:clamp(.96rem,1.55vw,1.24rem);line-height:1.56;color:var(--ink-soft)}
+  .resp::before{content:"\21A9 Gemini \05E2\05D5\05E0\05D4 (\05D1\05E2\05E8\05DA \05DB\05DA)";display:block;font-size:.78rem;font-weight:700;color:var(--brand);margin-bottom:8px}
+  .resp b{color:var(--ink)} .resp ul{list-style:none;margin-top:4px} .resp ul li{position:relative;padding-right:18px;margin-bottom:5px}
+  .resp ul li::before{content:"\2022";position:absolute;right:0;color:var(--brand);font-weight:900}
+  .followup{font-size:clamp(.96rem,1.55vw,1.24rem);color:var(--ink-soft);margin-top:11px;line-height:1.55} .followup b{color:var(--brand)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .card{background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:17px 19px;animation:pop .5s ease both}
+  .card h3{font-size:1.14rem;color:var(--brand-2);margin-bottom:6px;font-weight:800}
+  .card p{font-size:1rem;color:var(--ink-soft);line-height:1.48;margin-bottom:8px} .card p:last-child{margin-bottom:0}
+  .card .eg{background:#f3e7d6;border-radius:8px;padding:8px 11px;font-size:.95rem;color:var(--brand-2);line-height:1.45} .card .eg b{color:var(--brand-2)}
+  .two-tone{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .tt{border-radius:14px;padding:19px;border:1px solid var(--line)}
+  .tt.no{background:#f6e2da;border-color:#e7c3b6} .tt.yes{background:var(--accent-soft);border-color:#bcdccd}
+  .tt h3{font-family:"Suez One";font-weight:400;font-size:1.35rem;margin-bottom:10px}
+  .tt.no h3{color:var(--brand)} .tt.yes h3{color:var(--accent)}
+  .tt ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+  .tt li{padding-right:20px;position:relative;font-size:1.03rem;line-height:1.4;color:var(--ink-soft)}
+  .tt li::before{content:"";position:absolute;right:0;top:8px;width:9px;height:9px;border-radius:2px}
+  .tt.no li::before{background:var(--brand)} .tt.yes li::before{background:var(--accent)}
+  .agenda{display:flex;flex-direction:column;gap:6px}
+  .arow{display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:9px 16px;animation:pop .45s ease both}
+  .arow .dot{width:10px;height:10px;border-radius:3px;background:var(--brand)}
+  .arow.brk{background:var(--gold-soft);border-color:#e7d2a6} .arow.brk .dot{background:var(--gold)}
+  .arow .nm{font-weight:600;font-size:clamp(.98rem,1.55vw,1.22rem)} .arow.brk .nm{color:var(--gold);font-weight:700}
+  .arow .tm{font-variant-numeric:tabular-nums;color:var(--brand);font-weight:700;font-size:.96rem;white-space:nowrap}
+  table.t{width:100%;border-collapse:collapse;font-size:clamp(.96rem,1.55vw,1.22rem);background:var(--paper-2);border-radius:12px;overflow:hidden;margin-top:6px}
+  table.t th{background:var(--brand);color:#fff;padding:11px 16px;font-weight:700;text-align:right}
+  table.t td{padding:10px 16px;border-top:1px solid var(--line);color:var(--ink-soft)}
+  table.t tr:nth-child(even) td{background:#fbf2e6} table.t td b{color:var(--ink)}
+  .qz{background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:13px 19px;margin-bottom:9px;animation:pop .45s ease both}
+  .qz .qq{font-weight:700;font-size:clamp(1rem,1.55vw,1.26rem)}
+  .qz .qa{color:var(--accent);margin-top:6px;font-size:1rem;line-height:1.45;display:none}
+  body.reveal .qz .qa{display:block}
+  .breakwrap{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;align-items:stretch;margin-top:8px}
+  .bigtime{background:#241410;color:#fff;border-radius:16px;padding:28px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+  .bigtime .lbl{font-size:1.15rem;color:#e0a98c;font-weight:700}
+  .bigtime .clk{font-family:"Suez One";font-size:clamp(2.5rem,5.5vw,4rem);margin:6px 0}
+  .bigtime .dur{font-size:1.05rem;color:#f0d8c8}
+  .sign{background:var(--gold-soft);border:2px solid var(--gold);border-radius:16px;padding:24px 26px;display:flex;flex-direction:column;justify-content:center}
+  .sign h3{font-family:"Suez One";font-weight:400;color:var(--gold);font-size:clamp(1.4rem,2.8vw,1.9rem);margin-bottom:11px}
+  .sign p{font-size:clamp(1.02rem,1.65vw,1.3rem);line-height:1.52;color:var(--ink)} .sign .pen{font-size:2.3rem;margin-bottom:6px}
+  .bar{position:fixed;left:0;right:0;bottom:0;height:6px;z-index:40}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--gold));transition:width .35s ease}
+  .ctl{position:fixed;bottom:18px;left:22px;display:flex;gap:8px;z-index:50}
+  .ctl button{border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:.92rem;background:var(--paper-2);color:var(--ink);border:1px solid var(--line);width:42px;height:42px;border-radius:10px;display:grid;place-items:center;box-shadow:0 6px 16px -8px rgba(42,29,22,.4);transition:.2s}
+  .ctl button:hover{transform:translateY(-2px);border-color:var(--brand);color:var(--brand)}
+  .ctl button.wide{width:auto;padding:0 16px;gap:7px} .ctl button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .counter{position:fixed;bottom:22px;right:22px;z-index:50;font-weight:700;color:var(--ink-soft);background:var(--paper-2);border:1px solid var(--line);padding:8px 16px;border-radius:10px;font-variant-numeric:tabular-nums;box-shadow:0 6px 16px -8px rgba(42,29,22,.4)}
+  .counter b{color:var(--brand)}
+  .hint{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;font-size:.82rem;padding:8px 18px;border-radius:999px;opacity:.92;animation:fade .5s ease, hideHint .5s ease 6s forwards}
+  @keyframes hideHint{to{opacity:0;visibility:hidden}}
+  @media(max-width:760px){.grid2,.grid3,.two-tone,.breakwrap{grid-template-columns:1fr}.slide{padding:22px 18px 84px}.arow{grid-template-columns:auto 1fr}.arow .tm{grid-column:2;text-align:right}.ctl{left:10px;bottom:12px}.counter{right:10px;bottom:14px}}
+  @media print{body{overflow:visible;height:auto}.slide{display:flex!important;position:relative;page-break-after:always;min-height:auto;border-bottom:2px solid var(--line);overflow:visible}.ctl,.counter,.bar,.hint{display:none!important}.qz .qa{display:block}}
+</style>
+</head>
+<body>
+<div class="hint">⬅️ ➡️ מעבר שקופיות · F למסך מלא · R לחשיפת תשובות</div>
+<div class="deck" id="deck">
+<section class="slide active"><div class="meta"><span class="tag">שיעור 2 / 10</span><span class="tag time">16/06/2026 · 17:00–20:15</span><span class="tag ghost">4 שעות אקדמיות</span></div>
+<div class="body"><h1 class="title">איפה ה‑AI<br>כבר משנה עולם</h1>
+<p class="sub">סיור בין תחומים — רפואה, חינוך, תחבורה ותעשייה — דרך סיפורי הצלחה אמיתיים, וגם קצת גאווה כחול‑לבן</p>
+<div class="callout brand" style="margin-top:24px">במפגש הקודם הבנו <b>מהי</b> בינה מלאכותית. היום נראה <b>מה היא כבר עושה בעולם האמיתי</b> — מגילוי תרופות שזיכה בפרס נובל ועד מוניות ללא נהג. ובסוף נחזיר את זה הביתה: איך אותם רעיונות עוזרים גם לעבודה שלנו.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag st">מזכירים מהשבוע שעבר</span></div><div class="body"><h2 class="head">רגע של חזרה</h2>
+<div class="read"><p>בשיעור הקודם למדנו שלושה דברים מרכזיים: ש‑AI <b>לומד מדוגמאות</b> ולא מכללים (סיפור ImageNet), שיש הבדל בין <b>אוטומציה ל‑AI</b> (כחול עמוק מול AlphaGo), ושהכלי <b>״מנחש״ ולכן לפעמים ממציא</b> (עורך הדין מניו יורק).</p>
+<p>מי שניסה את Gemini בבית — איזו דוגמה עבדה לכם מצוין? ואיזו לא יצאה כמו שרציתם?</p></div>
+<div class="callout"><span class="q">סבב מהיר:</span> שניים‑שלושה מתנדבים משתפים מה ניסו בבית. אין צורך להתבייש בדוגמה שלא הצליחה — דווקא ממנה לומדים הכי הרבה.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">מטרות המפגש</span></div><div class="body"><h2 class="head">מה ניקח מהמפגש הזה</h2>
+<div class="read"><p>עד סוף הערב כל אחד יוכל:</p></div>
+<ul class="points num" style="margin-top:12px">
+<li>לתת דוגמה אמיתית ל‑AI בכל אחד מהתחומים: <b>רפואה, חינוך, תחבורה ותעשייה</b></li>
+<li>להכיר את החלק של <b>ישראל</b> בסיפור — חברות שהמציאו טכנולוגיות מובילות</li>
+<li>לזהות <b>מה משותף</b> לכל סיפורי ההצלחה, ולדעת <b>איך מזהים הזדמנות</b> ל‑AI בעבודה</li>
+<li>לתרגל ב‑Gemini פתרון לבעיה אמיתית מהעולם שלכם</li></ul>
+<div class="callout">היום פחות תיאוריה ויותר ״תראו מה אפשר״. המטרה: שתצאו עם רעיון מוחשי אחד שתרצו לנסות מחר בבוקר.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">מבנה הערב</span></div><div class="body"><h2 class="head">מה עושים היום</h2>
+<div class="read"><p>סיור בארבעה תחומים דרך סיפורים, תחנה מיוחדת על ישראל, הפסקה עם חתימת נוכחות, ואז תרגול על בעיה אמיתית מהעבודה.</p></div>
+<div class="agenda" style="margin-top:12px">
+<div class="arow"><span class="dot"></span><span class="nm">חזרה קצרה ופתיחה</span><span class="tm">17:00–17:15</span></div>
+<div class="arow"><span class="dot"></span><span class="nm">רפואה · חינוך · תחבורה — סיפורי הצלחה</span><span class="tm">17:15–18:05</span></div>
+<div class="arow"><span class="dot"></span><span class="nm">ישראל וה‑AI · גאווה כחול‑לבן</span><span class="tm">18:05–18:30</span></div>
+<div class="arow brk"><span class="dot"></span><span class="nm">הפסקה + חתימת נוכחות ✍️</span><span class="tm">18:30–18:45</span></div>
+<div class="arow"><span class="dot"></span><span class="nm">תעשייה · מה משותף · איך מזהים הזדמנות</span><span class="tm">18:45–19:20</span></div>
+<div class="arow"><span class="dot"></span><span class="nm">AI בעבודה שלנו · הדגמות</span><span class="tm">19:20–19:50</span></div>
+<div class="arow"><span class="dot"></span><span class="nm">תרגול על בעיה אמיתית · סיכום</span><span class="tm">19:50–20:15</span></div></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">פתיחה</span><span class="tag time">17:15–18:05</span></div><div class="body"><h2 class="head">סיור עולמי בארבע תחנות</h2>
+<div class="read"><p>בינה מלאכותית כבר לא ניסוי במעבדה — היא עובדת ברגעים האלה ממש, בארבעה תחומים שנוגעים בכולנו. בכל תחנה נשמע סיפור אמיתי אחד, ונשאל: <b>מה בדיוק ה‑AI עשה שם, ולמה זה הצליח?</b></p></div>
+<div class="grid2" style="margin-top:12px">
+<div class="card"><h3>🩺 רפואה</h3><p>גילוי תרופות וזיהוי מחלות מהר ובמדויק יותר מאי פעם.</p></div>
+<div class="card"><h3>📚 חינוך</h3><p>למידה מותאמת אישית — מורה סבלני לכל תלמיד.</p></div>
+<div class="card"><h3>🚗 תחבורה</h3><p>ניווט חכם, וכבר גם מכוניות שנוסעות לבד.</p></div>
+<div class="card"><h3>🏭 תעשייה</h3><p>מכונות שמזהות תקלה לפני שהיא קורית, ובקרת איכות אוטומטית.</p></div></div></div></section>
+<section class="slide"><div class="meta"><span class="tag st">רפואה</span></div><div class="body"><h2 class="head">החידה שלא נפתרה 50 שנה</h2>
+<div class="story"><div class="yr">פרס נובל לכימיה · 2024</div>
+<p>במשך כ‑50 שנה התחבטו מדענים בשאלה אחת ענקית: איך חלבון — אבן הבניין של כל יצור חי — מתקפל למבנה התלת‑ממדי שלו? לדעת את המבנה הזה זה המפתח לפיתוח תרופות. אבל לפענח חלבון אחד היה לוקח לפעמים שנים.</p>
+<p>צוות בחברת Google DeepMind בנה בינה מלאכותית בשם <b>AlphaFold</b>, שלמדה לחזות את המבנה — והצליחה לפענח כמעט <b>200 מיליון חלבונים</b>. מה שלקח שנים, היא עושה בדקות. ב‑2024 קיבלו מפתחי המערכת, דמיס הסאביס וג׳ון ג׳אמפר, את <b>פרס נובל לכימיה</b>.</p>
+<p class="moral">כשנותנים ל‑AI משימה עם המון נתונים ודפוס ברור ללמוד — הוא יכול לפתור בעיות שאדם לבדו נאבק בהן עשרות שנים.</p></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">רפואה · עוד</span></div><div class="body"><h2 class="head">לא רק במעבדה — גם במרפאה</h2>
+<div class="read"><p>ה‑AI ברפואה כבר לא רק מחקר. הוא נמצא בכלים שרופאים משתמשים בהם:</p></div>
+<ul class="points" style="margin-top:12px">
+<li><b>זיהוי מחלות מתמונה:</b> מערכות לומדות לזהות סימני מחלה בצילומי עיניים, רנטגן או ממוגרפיה — לפעמים מוקדם יותר מהעין האנושית.</li>
+<li><b>גילוי תרופות:</b> AI מסנן מיליוני מולקולות אפשריות ומציע אילו עשויות לעבוד — ומקצר שנים של ניסוי וטעייה.</li>
+<li><b>סיוע לרופא:</b> סיכום תיק רפואי, ניסוח מכתבי שחרור, ותרגום הסברים לשפה פשוטה למטופל.</li></ul>
+<div class="callout"><span class="q">לשים לב:</span> בכל המקרים האלה ה‑AI <b>עוזר</b> לרופא — לא מחליף אותו. ההחלטה הסופית תמיד אנושית. בדיוק כמו שדיברנו בשיעור הקודם.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag st">חינוך</span></div><div class="body"><h2 class="head">מורה פרטי סבלני — לכל ילד</h2>
+<div class="story"><div class="yr">Khan Academy · 2023</div>
+<p>חוקרי חינוך יודעים מזמן עובדה אחת: תלמיד שמקבל מורה פרטי צמוד משתפר דרמטית. הבעיה — אי אפשר לתת מורה פרטי לכל ילד. זה יקר מדי.</p>
+<p>ארגון החינוך Khan Academy השיק עוזר לימודי מבוסס AI בשם <b>Khanmigo</b>. במקום פשוט לתת לתלמיד את התשובה, הוא <b>שואל אותו שאלות מנחות</b> ומלווה אותו צעד‑צעד עד שהוא מבין בעצמו — בדיוק כמו מורה טוב, וזמין 24 שעות.</p>
+<p class="moral">ה‑AI לא בא להחליף את המורה, אלא לתת לכל תלמיד יחס אישי שפעם רק מעטים יכלו להרשות לעצמם.</p></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">חינוך · עוד</span></div><div class="body"><h2 class="head">איך AI עוזר בלמידה</h2>
+<div class="grid2" style="margin-top:6px">
+<div class="card"><h3>📈 התאמה אישית</h3><p>המערכת מזהה איפה התלמיד מתקשה ומתאימה את הקצב ואת התרגילים אליו.</p><div class="eg"><b>דוגמה:</b> תלמיד שטועה בשברים מקבל עוד תרגול דווקא שם.</div></div>
+<div class="card"><h3>🌍 לימוד שפות</h3><p>אפליקציות כמו Duolingo משתמשות ב‑AI כדי להתאים שיעורים ולתקן הגייה.</p><div class="eg"><b>דוגמה:</b> חוזרים על מילה עד שהיא ״נכנסת״, ואז ממשיכים.</div></div>
+<div class="card"><h3>✍️ משוב על כתיבה</h3><p>הכלי קורא חיבור ומציע איך לשפר ניסוח, מבנה ובהירות.</p><div class="eg"><b>דוגמה:</b> ״הפסקה הזו ארוכה מדי — אפשר לפצל לשתיים״.</div></div>
+<div class="card"><h3>🧑‍🏫 עזרה למורה</h3><p>הכנת מערכי שיעור, שאלות לבוחן, והסברים בכמה רמות קושי.</p><div class="eg"><b>דוגמה:</b> ״הסבר את מחזור המים — גם לכיתה ג׳ וגם לכיתה ו׳״.</div></div></div></div></section>
+<section class="slide"><div class="meta"><span class="tag st">תחבורה</span></div><div class="body"><h2 class="head">מונית שמגיעה — בלי נהג</h2>
+<div class="story"><div class="yr">ארה״ב · 2026</div>
+<p>זה כבר לא מדע בדיוני. חברת <b>Waymo</b> (בבעלות גוגל) מפעילה היום <b>מוניות אוטונומיות לגמרי — בלי נהג</b> — בעשר ערים בארצות הברית, עם צי של כ‑3,000 רכבים. מזמינים באפליקציה, הרכב מגיע ריק, נוסע ומחזיר אתכם. הרכבים האלה כבר נסעו יחד <b>מאות מיליוני קילומטרים</b>.</p>
+<p>איך זה עובד? המכונית ״רואה״ את הסביבה בעזרת חיישנים ומצלמות, ובינה מלאכותית מחליטה בכל רגע מתי לעצור, לפנות, ולתת זכות קדימה — בדיוק כמו שלמדנו: לומדת מנתונים, ומתמודדת עם מצבים חדשים.</p>
+<p class="moral">מה שנראה כמו עתיד רחוק כבר קורה — וזה אותו עיקרון בדיוק שמפעיל את הכלי שאנחנו לומדים.</p></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">תחבורה · עוד</span></div><div class="body"><h2 class="head">וגם קרוב יותר לבית</h2>
+<div class="read"><p>לא צריך מונית רובוטית כדי לפגוש AI בתחבורה. רובכם משתמשים בו כל יום:</p></div>
+<ul class="points" style="margin-top:12px">
+<li><b>Waze ו‑Google Maps:</b> לומדים מאלפי נהגים בזמן אמת איפה יש פקק, ומנתבים אתכם מסביב. ככל שיותר אנשים נוהגים — חכמים יותר.</li>
+<li><b>רמזורים חכמים:</b> בערים מסוימות, AI מתאים את זמני הרמזורים לפי כמות התנועה בפועל, ומקצר פקקים.</li>
+<li><b>חברות תעופה ושילוח:</b> AI מתכנן מסלולים יעילים יותר, חוסך דלק וזמן.</li></ul>
+<div class="callout brand">בכל הדוגמאות חוזר אותו דפוס: <b>הרבה נתונים + משימה חוזרת + מטרה ברורה</b>. זכרו את שלושת אלה — נחזור אליהם.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag st">גאווה כחול‑לבן</span><span class="tag time">18:05–18:30</span></div><div class="body"><h2 class="head">ולישראל יש חלק גדול בסיפור</h2>
+<div class="story"><div class="yr">ישראל · Waze ו‑Mobileye</div>
+<p>שתיים מהדוגמאות המפורסמות בעולם ל‑AI בתחבורה נולדו <b>כאן</b>. <b>Waze</b> פותחה בישראל, ונרכשה על ידי גוגל ב‑2013. <b>Mobileye</b>, חברה ירושלמית, פיתחה מערכות שמאפשרות למכונית ״לראות״ את הכביש — להבחין בהולכי רגל, ברכבים ובתמרורים — והפכה לאחת מחברות הטכנולוגיה החשובות בעולם בתחום הנהיגה האוטונומית. ב‑2017 נרכשה על ידי ענקית השבבים אינטל.</p>
+<p class="moral">ישראל מכונה ״אומת הסטארט‑אפ״ לא במקרה — היא נמצאת בחזית עולם ה‑AI. מה שאתם לומדים כאן הוא חלק ממהפכה שגם אנחנו מובילים.</p></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">גאווה כחול‑לבן · עוד</span></div><div class="body"><h2 class="head">AI מתוצרת ישראל — בכל מקום</h2>
+<div class="read"><p>מעבר ל‑Waze ו‑Mobileye, חברות ומרכזי פיתוח ישראליים רבים עוסקים ב‑AI — מאבטחת מידע, דרך רפואה דיגיטלית, ועד חקלאות חכמה:</p></div>
+<div class="grid3" style="margin-top:10px">
+<div class="card"><h3>🛡️ אבטחת מידע</h3><p>זיהוי איומים והתקפות סייבר בעזרת AI — תחום שישראל מובילה בו בעולם.</p></div>
+<div class="card"><h3>🌾 חקלאות חכמה</h3><p>חיישנים ו‑AI שמנטרים גידולים, חוסכים מים ומגדילים יבול.</p></div>
+<div class="card"><h3>💧 מים ובריאות</h3><p>פתרונות ישראליים לזיהוי מוקדם של בעיות — מתשתיות מים ועד אבחון רפואי.</p></div></div>
+<div class="callout good">המסקנה: ה‑AI הוא לא ״משהו של אמריקה״. הוא כאן, מסביבנו, ומפותח גם בידיים ישראליות.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">הפסקה</span><span class="tag time">18:30–18:45</span></div><div class="body"><h2 class="head">הפסקה — 15 דקות</h2>
+<div class="breakwrap"><div class="bigtime"><div class="lbl">חוזרים בשעה</div><div class="clk">18:45</div><div class="dur">15 דקות · קפה, מים, ואוויר</div></div>
+<div class="sign"><div class="pen">✍️</div><h3>לפני שיוצאים — חתימת נוכחות</h3><p>אנא ודאו שחתמתם על <b>דף הנוכחות</b> שעובר בכיתה. החתימה חשובה לדיווח ולזכאות שלכם בקורס.</p></div></div>
+<div class="callout" style="margin-top:16px">כשנחזור — נסיים בתעשייה, נבין מה משותף לכל הסיפורים ואיך מזהים הזדמנות, ואז נעבור לעבודה שלנו.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag st">תעשייה</span><span class="tag time">18:45–19:20</span></div><div class="body"><h2 class="head">המכונה שמתריעה לפני שהיא נשברת</h2>
+<div class="story"><div class="yr">מפעלים מודרניים</div>
+<p>דמיינו מפעל עם מכונה ענקית ויקרה. אם היא נשברת בלי אזהרה — קו הייצור נעצר, וההפסד עצום. בעבר חיכו שהמכונה תתקלקל, או החליפו חלקים ״ליתר ביטחון״ עוד לפני הזמן.</p>
+<p>היום, חיישנים על המכונה אוספים נתונים כל הזמן — רעידות, חום, רעש — ובינה מלאכותית לומדת איך נשמעת מכונה <b>בריאה</b> מול מכונה <b>שעומדת להתקלקל</b>. כשהיא מזהה את הסימנים המוקדמים, היא מתריעה: ״תחליפו את החלק הזה בשבוע הבא״. קוראים לזה <b>תחזוקה מנבאת</b>.</p>
+<p class="moral">ה‑AI לא רק מגיב לבעיה — הוא <b>חוזה</b> אותה מראש, מתוך דפוסים שאדם לא היה שם לב אליהם.</p></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">תעשייה · עוד</span></div><div class="body"><h2 class="head">עוד שימושים בתעשייה ובשירות</h2>
+<div class="grid3" style="margin-top:6px">
+<div class="card"><h3>🔍 בקרת איכות</h3><p>מצלמה + AI סורקים כל מוצר על הפס ומזהים פגמים זעירים, מהר ובלי להתעייף.</p></div>
+<div class="card"><h3>📦 ניהול מלאי</h3><p>חיזוי כמה לקנות ומתי, כדי לא להישאר חסרים ולא לבזבז.</p></div>
+<div class="card"><h3>⚡ חיסכון באנרגיה</h3><p>AI מכוון מערכות קירור וחימום לפי הצורך בפועל, וחוסך עלויות.</p></div></div>
+<div class="callout">גם בארגון ללא ״מפעל״ — הרעיונות האלה רלוונטיים: חיזוי, זיהוי דפוסים, וייעול תהליכים חוזרים.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">התובנה המרכזית</span></div><div class="body"><h2 class="head">מה משותף לכל סיפורי ההצלחה?</h2>
+<div class="read"><p>שמנו לב לדפוס שחזר שוב ושוב? בכל מקום שבו ה‑AI הצליח — היו שלושה תנאים יחד:</p></div>
+<ul class="points num warm" style="margin-top:12px">
+<li><b>הרבה נתונים ללמוד מהם</b> — מיליוני חלבונים, אלפי נהגים, אינסוף תמונות.</li>
+<li><b>משימה חוזרת וברורה</b> — לזהות, לחזות, לסכם, להתאים — לא ״להיות יצירתי״ סתם.</li>
+<li><b>מטרה מדידה</b> — אפשר לבדוק אם התשובה נכונה, וכך המערכת משתפרת.</li></ul>
+<div class="callout good"><span class="k">המסקנה בשבילכם</span> כשתחפשו איפה AI יכול לעזור — חפשו משימות ש<b>חוזרות על עצמן</b>, יש בהן <b>הרבה טקסט או נתונים</b>, ויש להן <b>מטרה ברורה</b>. שם הוא הכי חזק.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">כלי מעשי</span></div><div class="body"><h2 class="head">איך מזהים הזדמנות ל‑AI — מבחן 3 שאלות</h2>
+<div class="read"><p>בפעם הבאה שמשימה בעבודה מתישה אתכם, עצרו ושאלו את שלוש השאלות. אם עניתם ״כן״ לרובן — זו מועמדת מצוינת ל‑AI:</p></div>
+<ul class="points num" style="margin-top:12px">
+<li><b>האם זה חוזר על עצמו?</b> משימה שאני עושה שוב ושוב, באותו אופן.</li>
+<li><b>האם יש בזה הרבה טקסט או מידע?</b> מסמכים, מיילים, רשימות, נתונים.</li>
+<li><b>האם המטרה ברורה?</b> אני יודע איך נראית תוצאה טובה, ואוכל לבדוק אותה.</li></ul>
+<div class="callout"><span class="q">דוגמה:</span> ״כתיבת תשובות לשאלות חוזרות מהציבור״ — חוזר ✓, הרבה טקסט ✓, מטרה ברורה ✓. <b>מועמדת מושלמת.</b> לעומת זאת ״לקבל החלטה רגישה על תקציב״ — מטרה לא חד‑משמעית, דורשת שיקול דעת אנושי. שם ה‑AI רק יועץ.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">בעבודה שלנו</span></div><div class="body"><h2 class="head">איפה זה נוגע בנו — עובדי ציבור ועמותות</h2>
+<div class="read"><p>אין לנו מעבדת חלבונים או מוניות רובוטיות — אבל יש לנו בדיוק את הסוג של משימות שה‑AI אוהב:</p></div>
+<div class="grid2" style="margin-top:12px">
+<div class="card"><h3>📨 פניות הציבור</h3><p>ניסוח תשובות לשאלות חוזרות, וסיווג פניות לפי נושא.</p><div class="eg"><b>חוזר + הרבה טקסט = מתאים</b></div></div>
+<div class="card"><h3>📄 מסמכים ודוחות</h3><p>סיכום פרוטוקולים ארוכים, וניסוח דוחות מסודרים.</p><div class="eg"><b>הרבה טקסט + מטרה ברורה = מתאים</b></div></div>
+<div class="card"><h3>📢 תוכן לציבור</h3><p>פוסטים, עלונים והודעות — בכמה שפות לקהלים שונים.</p><div class="eg"><b>חוזר בכל קמפיין = מתאים</b></div></div>
+<div class="card"><h3>🗂️ ארגון מידע</h3><p>בניית טבלאות, רשימות מטלות וסיכומי החלטות.</p><div class="eg"><b>סידור דפוסים = מתאים</b></div></div></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">הדגמה חיה</span><span class="tag time">19:20–19:50</span></div><div class="body"><h2 class="head">ניקח בעיה אמיתית — ונראה איך AI ניגש אליה</h2>
+<div class="read"><p>היום נעשה משהו אחר מהדגמת ניסוח. ניקח <b>בעיה אמיתית</b> מהעבודה, ונראה איך הכלי עוזר לחשוב עליה — לא רק לכתוב:</p></div>
+<div class="demo"><div class="prompt">בעמותה שלנו יש קושי: מתנדבים נרשמים אבל רבים נושרים אחרי חודש. תעזור לי לחשוב — תן לי 4 סיבות אפשריות לנשירה, ולצד כל אחת רעיון מעשי אחד להתמודדות. בעברית, בקצרה.</div>
+<div class="resp"><ul><li><b>חוסר חיבור אישי</b> — לשבץ לכל מתנדב חדש ״חונך״ ותיק לחודש הראשון.</li><li><b>משימות לא ברורות</b> — להכין דף תפקיד קצר לכל משימה, עם מטרה והיקף שעות.</li><li><b>אין תחושת השפעה</b> — לשתף מדי חודש סיפור על מה שהושג בזכותם.</li><li><b>קושי לוגיסטי</b> — להציע משמרות גמישות ואפשרות התנדבות מרחוק.</li></ul></div></div>
+<div class="followup">וממשיכים: <b>״הרחב את הרעיון הראשון לתוכנית חונכות״</b> · <b>״נסח מזה מייל לצוות״</b></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">הדגמה חיה</span><span class="tag time">הדגמה שנייה</span></div><div class="body"><h2 class="head">מרעיון — לתוכנית מסודרת</h2>
+<div class="read"><p>אחרי שחשבנו על הבעיה, נבקש מהכלי לעזור לבנות תוכנית. שימו לב איך בקשה ברורה נותנת מבנה מוכן:</p></div>
+<div class="demo"><div class="prompt">בנה לי טבלה לתוכנית קליטת מתנדבים בחודש הראשון: עמודות לשבוע, לפעולה, ולאחראי. 4 שורות, שבוע בכל שורה.</div>
+<div class="resp"><b>תוכנית קליטה — חודש ראשון:</b><ul><li><b>שבוע 1:</b> פגישת היכרות ושיבוץ חונך · אחראי: רכז מתנדבים</li><li><b>שבוע 2:</b> הדרכה על המשימה + דף תפקיד · אחראי: החונך</li><li><b>שבוע 3:</b> משמרת ראשונה בליווי · אחראי: החונך</li><li><b>שבוע 4:</b> שיחת משוב ותחושות · אחראי: רכז מתנדבים</li></ul></div></div>
+<div class="followup">המשך: <b>״הוסף עמודה למדד הצלחה״</b> · <b>״העתק לי כך שאדביק ל‑Google Sheets״</b></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">הדגמה חיה</span><span class="tag time">הדגמה שלישית</span></div><div class="body"><h2 class="head">מחפשים שם או רעיון? גם לזה</h2>
+<div class="read"><p>הכלי מצוין גם כשתקועים על רעיון יצירתי. דוגמה — שם לתוכנית התנדבות חדשה:</p></div>
+<div class="demo"><div class="prompt">תן לי 5 הצעות לשם לתוכנית התנדבות חדשה של נוער למען קשישים. שמות חמים, קצרים וקלים לזכירה. לצד כל שם — משפט הסבר אחד.</div>
+<div class="resp"><ul><li><b>״דור מחבר״</b> — מחבר בין הדורות הצעיר והמבוגר.</li><li><b>״יד ביד״</b> — מדגיש ליווי ותמיכה אישית.</li><li><b>״קרוב ללב״</b> — חם ואישי, מתאים לעבודה עם קשישים.</li><li><b>״גשר של נוער״</b> — הנוער כגשר לקהילה.</li><li><b>״שכנים טובים״</b> — תחושת קהילתיות ושייכות.</li></ul></div></div>
+<div class="followup">וממשיכים: <b>״תן עוד 5 בכיוון פחות רשמי״</b> · <b>״לאחד מהשמות — כתוב סלוגן קצר״</b></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">הרעיון הגדול</span></div><div class="body"><h2 class="head">ה‑AI הוא שותף לחשיבה</h2>
+<div class="read"><p>שימו לב מה עשינו: לא רק ביקשנו לכתוב טקסט — ביקשנו <b>לחשוב יחד איתנו</b>. הכלי נתן רעיונות, עזר לבנות תוכנית, והציע שמות.</p>
+<p>זה לא אומר שכל רעיון שלו נכון! אנחנו בוחרים, פוסלים ומשפרים. אבל כשתקועים מול דף ריק — הכלי הוא <b>נקודת התחלה מצוינת</b>.</p></div>
+<div class="callout good"><span class="k">טיפ</span> כשאתם תקועים, נסחו את הבעיה במילים פשוטות ובקשו ״תן לי 3–5 רעיונות״. גם אם רק אחד טוב — חסכתם שעה של בהייה במסך.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">תרגול מודרך</span><span class="tag time">19:50–20:15</span></div><div class="body"><h2 class="head">עכשיו אתם — בעיה מהעבודה שלכם</h2>
+<div class="read"><p>חשבו על בעיה או משימה אמיתית מהעבודה, ונסו אחד מאלה ב‑Gemini. בלי פרטים אישיים אמיתיים — תוכן כללי בלבד.</p></div>
+<div class="demo" style="margin-top:8px"><div class="prompt solo">תרגיל 1 · תן לי 4 רעיונות להתמודדות עם [בעיה מהעבודה שלכם], ולצד כל רעיון יתרון אחד וחיסרון אחד.</div></div>
+<div class="demo" style="margin-top:11px"><div class="prompt solo">תרגיל 2 · בנה טבלה לתכנון [משימה/אירוע שלכם] עם עמודות: שלב, פעולה, אחראי, תאריך יעד.</div></div>
+<div class="demo" style="margin-top:11px"><div class="prompt solo">תרגיל 3 · תן לי 5 שמות/כותרות ל[פרויקט/אירוע שלכם], קצרים וקליטים, עם משפט הסבר לכל אחד.</div></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">תרגול לפי התחום</span></div><div class="body"><h2 class="head">תרגול קרוב לעבודה שלכם</h2>
+<div class="read"><p>בחרו את מה שהכי קרוב אליכם:</p></div>
+<div class="demo" style="margin-top:8px"><div class="prompt solo">חינוך / הדרכה · הכן לי שאלות פתיחה לסדנה בנושא [נושא], שיגרמו למשתתפים לדבר.</div></div>
+<div class="demo" style="margin-top:11px"><div class="prompt solo">פניות ציבור · נסח תשובה אדיבה לתושב ששואל [שאלה נפוצה], בטון מכבד ובהיר.</div></div>
+<div class="demo" style="margin-top:11px"><div class="prompt solo">דוחות · סכם את הפסקה הבאה ל‑3 נקודות עיקריות (הדביקו פסקה כללית מתוך דוח).</div></div>
+<div class="callout good">זכרו את כלל הזהב מהשבוע שעבר: אם יש פרטים אישיים של אנשים — החליפו אותם בשמות מומצאים לצורך התרגיל.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">מסלול אתגר</span></div><div class="body"><h2 class="head">למי שזורם וסיים מהר</h2>
+<ul class="points good num" style="margin-top:6px">
+<li><b>השוואה:</b> ״ערוך טבלת השוואה בין שתי דרכים לגייס מתנדבים — רשתות מול אוניברסיטאות — עם יתרונות וחסרונות.״</li>
+<li><b>תרחיש:</b> ״דמיין שאני מנהל אירוע קהילתי שיורד עליו גשם פתאומי. תן לי תוכנית גיבוי ב‑5 צעדים.״</li>
+<li><b>זווית ביקורתית:</b> ״הנה רעיון שלי לפעילות (תארו). מה 3 הסיכונים שכדאי שאשים לב אליהם?״</li></ul>
+<div class="callout good">שימו לב לאתגר השלישי — לבקש מהכלי דווקא <b>ביקורת</b> זה שימוש חזק במיוחד. הוא יראה לכם נקודות עיוורון.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">בדיקת הבנה</span></div><div class="body"><h2 class="head">מה זכרנו מהיום?</h2>
+<div style="margin-top:6px">
+<div class="qz"><div class="qq">1 · מה עשתה AlphaFold, ולמה זו פריצת דרך?</div><div class="qa">חזתה את המבנה התלת‑ממדי של חלבונים — בעיה בת 50 שנה — בדקות במקום שנים. זיכתה בפרס נובל לכימיה 2024.</div></div>
+<div class="qz"><div class="qq">2 · אילו שתי חברות ישראליות הוזכרו, ומה הן עשו?</div><div class="qa">Waze (ניווט חכם, נרכשה ע״י גוגל) ו‑Mobileye (מערכות שמאפשרות לרכב ״לראות״, נרכשה ע״י אינטל).</div></div>
+<div class="qz"><div class="qq">3 · מהם שלושת התנאים המשותפים לסיפורי ההצלחה?</div><div class="qa">הרבה נתונים · משימה חוזרת וברורה · מטרה מדידה.</div></div>
+<div class="qz"><div class="qq">4 · מהן שלוש השאלות לזיהוי הזדמנות ל‑AI?</div><div class="qa">האם זה חוזר? האם יש הרבה טקסט/מידע? האם המטרה ברורה?</div></div>
+<div class="qz"><div class="qq">5 · נכון או לא: ה‑AI מחליף את הרופא / המורה / העובד?</div><div class="qa">לא. בכל הסיפורים הוא עוזר ומאיץ — ההחלטה והאחריות נשארות אצל האדם.</div></div></div>
+<div class="read" style="margin-top:6px;opacity:.7"><p style="font-size:1rem">↓ <b>R</b> (או כפתור ״תשובות״) חושף את התשובות</p></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">סיכום</span><span class="tag time">שיעורי בית</span></div><div class="body"><h2 class="head">לקראת המפגש הבא</h2>
+<div class="read"><p>היום ראינו איפה ה‑AI כבר משנה את העולם, גם בישראל, ומצאנו מה משותף לכל ההצלחות. בשיעור הבא נצלול אל הכלי עצמו: מודלי שפה ו‑ChatGPT. עד אז:</p></div>
+<ul class="points num warm" style="margin-top:12px">
+<li>העבירו משימה אחת מהעבודה דרך <b>מבחן 3 השאלות</b>, ואם עברה — נסו אותה ב‑Gemini</li>
+<li>הביאו דוגמה אחת לתוצאה שהפתיעה לטובה — ואחת שהייתה בעייתית</li>
+<li>רשות: חפשו כתבה על שימוש ב‑AI בתחום שמעניין אתכם, ובואו לשתף</li></ul>
+<div class="callout brand"><span class="k">סבב סיום</span> מילה אחת מכל אחד: <span class="q">איזה סיפור מהיום הכי הפתיע אתכם?</span></div></div></section>
+</div>
+<div class="bar"><i id="bar"></i></div>
+<div class="counter"><b id="cur">1</b> / <span id="tot">1</span></div>
+<div class="ctl">
+  <button id="prev" title="הקודם">→</button><button id="next" title="הבא">←</button>
+  <button id="reveal" class="wide" title="תשובות">✓ תשובות</button>
+  <button id="fs" title="מסך מלא">⛶</button>
+</div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];let i=0;
+  const cur=document.getElementById('cur'),tot=document.getElementById('tot'),bar=document.getElementById('bar');
+  tot.textContent=slides.length;
+  function show(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('active',k===i));slides[i].scrollTop=0;cur.textContent=i+1;bar.style.width=((i+1)/slides.length*100)+'%';document.body.classList.remove('reveal');document.getElementById('reveal').classList.remove('on');}
+  function next(){show(i+1)} function prev(){show(i-1)}
+  function tr(){document.body.classList.toggle('reveal');document.getElementById('reveal').classList.toggle('on');}
+  document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+  document.getElementById('fs').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen();};
+  document.getElementById('reveal').onclick=tr;
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key===' '||e.key==='ArrowDown')next();else if(e.key==='ArrowRight'||e.key==='ArrowUp')prev();else if(e.key.toLowerCase()==='r')tr();else if(e.key.toLowerCase()==='f')document.getElementById('fs').click();else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);});
+  let sx=0;document.addEventListener('touchstart',e=>sx=e.touches[0].clientX);
+  document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50){dx<0?next():prev()}});
+  show(0);
+</script>
+
+<!-- ===== זכויות יוצרים והגנת תוכן — נוסף אוטומטית ===== -->
+<style>
+  ::selection { background: rgba(242,183,5,.45); color: #16192B; }
+  img, video { -webkit-user-drag: none; user-drag: none; }
+  #cr-badge {
+    position: fixed; inset-inline-start: 12px; bottom: 10px;
+    z-index: 2147483647; pointer-events: none;
+    font-family: 'Assistant', Arial, sans-serif;
+    font-size: 11px; line-height: 1.4; direction: rtl;
+    color: #16192B; background: rgba(255,255,255,.78);
+    border: 1px solid rgba(22,25,43,.14); border-radius: 7px;
+    padding: 4px 9px; backdrop-filter: blur(4px);
+    max-width: 78vw; opacity: .82;
+  }
+  @media print {
+    body::before {
+      content: "© 2026 וובס · כל הזכויות שמורות · webs.co.il";
+      position: fixed; inset: 0; z-index: 9999;
+      display: grid; place-items: center;
+      font-size: 46px; color: rgba(15,110,99,.14);
+      transform: rotate(-28deg); pointer-events: none;
+    }
+  }
+</style>
+
+<div id="cr-badge">© 2026 וובס · כל הזכויות שמורות</div>
+
+<script>
+(function () {
+  "use strict";
+  var NOTICE = "התוכן מוגן בזכויות יוצרים © 2026 וובס. העתקה, הפצה או שימוש מסחרי אסורים ללא אישור בכתב.";
+  var shown = false;
+  function warn() {
+    if (shown) return;
+    shown = true;
+    setTimeout(function () { shown = false; }, 2500);
+    var t = document.createElement("div");
+    t.textContent = NOTICE;
+    t.setAttribute("style",
+      "position:fixed;inset-inline:16px;top:16px;z-index:2147483647;direction:rtl;" +
+      "font-family:Assistant,Arial,sans-serif;font-size:14px;line-height:1.5;" +
+      "background:#16192B;color:#fff;padding:12px 16px;border-radius:10px;" +
+      "box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:520px;margin-inline:auto;text-align:center");
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2400);
+  }
+
+  ["contextmenu", "dragstart", "copy", "cut"].forEach(function (evt) {
+    document.addEventListener(evt, function (e) {
+      e.preventDefault();
+      if (evt === "contextmenu" || evt === "copy" || evt === "cut") warn();
+      return false;
+    }, { capture: true });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var k = (e.key || "").toLowerCase();
+    var mod = e.ctrlKey || e.metaKey;
+    if (k === "f12") { e.preventDefault(); warn(); return false; }
+    if (mod && e.shiftKey && ["i", "j", "c"].indexOf(k) > -1) { e.preventDefault(); warn(); return false; }
+    if (mod && ["c", "x", "u", "s", "p"].indexOf(k) > -1) { e.preventDefault(); warn(); return false; }
+  }, { capture: true });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("img, video").forEach(function (el) { el.draggable = false; });
+  });
+
+  console.log("%c© 2026 וובס — כל הזכויות שמורות · webs.co.il",
+    "background:#0F6E63;color:#fff;padding:6px 12px;border-radius:4px;font-size:13px");
+})();
+</script>
+<!-- ===== סוף בלוק זכויות יוצרים ===== -->
+
+</body>
+</html>

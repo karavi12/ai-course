@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="copyright" content="© 2026 וובס. כל הזכויות שמורות.">
+<meta name="author" content="וובס">
+<meta name="rights" content="All Rights Reserved">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>שיעור 3 · מודלי שפה והיכרות עם ChatGPT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#141d33; --ink-soft:#46506b; --paper:#eef1f8; --paper-2:#ffffff;
+    --line:#d7ddec; --brand:#2f4ccc; --brand-2:#21349e; --accent:#e0567a;
+    --accent-soft:#fce4ea; --cyan:#0e9aa7; --cyan-soft:#d6f0f2;
+    --good:#1f8a6d; --good-soft:#daf0e9; --story:#d98a1f; --story-soft:#fcefd8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Rubik",sans-serif;
+    background:radial-gradient(1200px 600px at 85% -12%, #dde6fb 0%, transparent 60%),radial-gradient(900px 520px at -12% 112%, #fce4ea 0%, transparent 55%),var(--paper);
+    color:var(--ink);overflow:hidden;}
+  .deck{height:100vh;width:100vw;position:relative}
+  .slide{position:absolute;inset:0;display:none;padding:clamp(24px,4vh,46px) clamp(28px,5vw,90px) clamp(70px,9vh,86px);flex-direction:column;animation:fade .5s ease both;overflow-y:auto;}
+  .slide.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .meta{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;flex-shrink:0}
+  .tag{font-size:.8rem;font-weight:600;padding:6px 15px;border-radius:999px;background:var(--brand);color:#fff}
+  .tag.time{background:var(--accent-soft);color:var(--accent)}
+  .tag.ghost{background:transparent;color:var(--ink-soft);border:1.5px solid var(--line)}
+  .tag.st{background:var(--story);color:#fff}
+  .body{margin:auto 0;max-width:1180px;width:100%}
+  h1.title{font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp(2.2rem,5.4vw,4.6rem);line-height:1.08;color:var(--brand-2);letter-spacing:-.01em}
+  .sub{font-size:clamp(1.05rem,2vw,1.5rem);color:var(--ink-soft);margin-top:16px;font-weight:400;max-width:840px;line-height:1.5}
+  h2.head{font-family:"Secular One",sans-serif;font-weight:400;font-size:clamp(1.5rem,3.3vw,2.7rem);line-height:1.14;color:var(--brand);margin-bottom:14px}
+  .read{font-size:clamp(1.06rem,1.7vw,1.4rem);line-height:1.62;color:var(--ink);max-width:1080px}
+  .read p{margin-bottom:13px;animation:pop .5s ease both} .read p:last-child{margin-bottom:0}
+  .read b{color:var(--brand-2)} .read .q{color:var(--accent);font-weight:600}
+  .story{position:relative;background:var(--story-soft);border:1px solid #f0dcb4;border-radius:18px;padding:23px 26px 20px;margin:16px 0 6px;animation:pop .5s ease both;box-shadow:0 10px 30px -18px rgba(217,138,31,.5)}
+  .story::before{content:"\1F4D6  \05E1\05D9\05E4\05D5\05E8 \05D0\05DE\05D9\05EA\05D9";position:absolute;top:-13px;right:22px;background:var(--story);color:#fff;font-size:.78rem;font-weight:700;padding:5px 14px;border-radius:999px}
+  .story .yr{font-size:.82rem;font-weight:600;color:var(--story);opacity:.95;margin-bottom:7px}
+  .story p{font-size:clamp(1.04rem,1.7vw,1.36rem);line-height:1.62;color:var(--ink);margin-bottom:11px} .story p:last-child{margin-bottom:0}
+  .story b{color:#a6650f}
+  .story .moral{margin-top:13px;padding-top:12px;border-top:1px dashed #e6c995;font-weight:600;color:#a6650f} .story .moral::before{content:"\1F4A1 ";}
+  ul.points{list-style:none;display:flex;flex-direction:column;gap:10px;margin:6px 0}
+  ul.points li{position:relative;padding:12px 50px 12px 20px;background:var(--paper-2);border:1px solid var(--line);border-radius:14px;font-size:clamp(1.02rem,1.65vw,1.32rem);line-height:1.5;animation:pop .5s ease both}
+  ul.points li::before{content:"";position:absolute;right:18px;top:20px;width:13px;height:13px;border-radius:50%;background:var(--brand)}
+  ul.points li b{color:var(--brand-2)}
+  ul.points.warm li::before{background:var(--accent)} ul.points.good li::before{background:var(--good)}
+  ul.num{counter-reset:n} ul.num li{padding-right:58px}
+  ul.num li::before{counter-increment:n;content:counter(n);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.9rem;right:15px;top:13px;background:var(--brand)}
+  ul.num.warm li::before{background:var(--accent)} ul.points.good.num li::before{background:var(--good)}
+  .callout{border-right:7px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:17px 23px;margin:14px 0 6px;font-size:clamp(1.04rem,1.7vw,1.34rem);line-height:1.55;animation:pop .5s ease both}
+  .callout.good{border-right-color:var(--good);background:var(--good-soft)}
+  .callout.brand{border-right-color:var(--brand);background:#e2e8fb}
+  .callout .k{display:block;font-weight:700;color:var(--accent);margin-bottom:6px;font-size:1.06rem}
+  .callout.good .k{color:var(--good)} .callout.brand .k{color:var(--brand-2)}
+  .callout .q{color:var(--accent);font-weight:600} .callout.brand .q{color:var(--brand-2)}
+  .demo{display:flex;flex-direction:column;margin:8px 0;animation:pop .5s ease both}
+  .prompt{background:#10183a;color:#e6ecff;border-radius:14px 14px 0 0;padding:15px 20px 17px;font-size:clamp(1rem,1.65vw,1.3rem);line-height:1.5;position:relative}
+  .prompt.solo{border-radius:14px}
+  .prompt::before{content:"\05DE\05E7\05DC\05D9\05D3\05D9\05DD \05DC\002D Gemini";position:absolute;top:-12px;right:18px;background:var(--brand);color:#fff;font-size:.72rem;font-weight:600;padding:4px 12px;border-radius:999px}
+  .prompt.weak::before{content:"\05D1\05E7\05E9\05D4 \05D7\05DC\05E9\05D4";background:var(--accent)}
+  .prompt.strong::before{content:"\05D1\05E7\05E9\05D4 \05D8\05D5\05D1\05D4";background:var(--good)}
+  .resp{background:var(--paper-2);border:1px solid var(--line);border-top:none;border-radius:0 0 14px 14px;padding:15px 20px;font-size:clamp(.96rem,1.55vw,1.24rem);line-height:1.56;color:var(--ink-soft)}
+  .resp::before{content:"\21A9 Gemini \05E2\05D5\05E0\05D4 (\05D1\05E2\05E8\05DA \05DB\05DA)";display:block;font-size:.78rem;font-weight:600;color:var(--brand);margin-bottom:8px}
+  .resp b{color:var(--ink)} .resp ul{list-style:none;margin-top:4px} .resp ul li{position:relative;padding-right:18px;margin-bottom:5px}
+  .resp ul li::before{content:"\2022";position:absolute;right:0;color:var(--brand);font-weight:900}
+  .followup{font-size:clamp(.96rem,1.55vw,1.24rem);color:var(--ink-soft);margin-top:11px;line-height:1.55} .followup b{color:var(--accent)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+  .card{background:var(--paper-2);border:1px solid var(--line);border-radius:16px;padding:17px 19px;animation:pop .5s ease both}
+  .card h3{font-size:1.14rem;color:var(--brand-2);margin-bottom:6px;font-weight:700}
+  .card p{font-size:1rem;color:var(--ink-soft);line-height:1.48;margin-bottom:8px} .card p:last-child{margin-bottom:0}
+  .card .eg{background:#eef2fd;border-radius:9px;padding:8px 11px;font-size:.95rem;color:var(--brand-2);line-height:1.45} .card .eg b{color:var(--brand-2)}
+  .mini{background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;text-align:center;animation:pop .5s ease both}
+  .mini .ic{font-size:1.6rem} .mini h4{font-size:1.02rem;color:var(--brand-2);margin:5px 0 3px;font-weight:700} .mini p{font-size:.88rem;color:var(--ink-soft);line-height:1.4}
+  .two-tone{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .tt{border-radius:16px;padding:19px;border:1px solid var(--line)}
+  .tt.no{background:var(--accent-soft);border-color:#f3c8d3} .tt.yes{background:var(--good-soft);border-color:#bfe3d7}
+  .tt.a{background:#e2e8fb;border-color:#c4d0f5} .tt.b{background:var(--story-soft);border-color:#f0dcb4}
+  .tt h3{font-family:"Secular One";font-weight:400;font-size:1.4rem;margin-bottom:10px}
+  .tt.no h3{color:var(--accent)} .tt.yes h3{color:var(--good)} .tt.a h3{color:var(--brand-2)} .tt.b h3{color:#a6650f}
+  .tt ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+  .tt li{padding-right:20px;position:relative;font-size:1.03rem;line-height:1.4;color:var(--ink-soft)}
+  .tt li::before{content:"";position:absolute;right:0;top:8px;width:9px;height:9px;border-radius:50%}
+  .tt.no li::before{background:var(--accent)} .tt.yes li::before{background:var(--good)} .tt.a li::before{background:var(--brand)} .tt.b li::before{background:var(--story)}
+  .agenda{display:flex;flex-direction:column;gap:6px}
+  .arow{display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:9px 16px;animation:pop .45s ease both}
+  .arow .dot{width:10px;height:10px;border-radius:50%;background:var(--brand)}
+  .arow.brk{background:var(--accent-soft);border-color:#f3c8d3} .arow.brk .dot{background:var(--accent)}
+  .arow .nm{font-weight:500;font-size:clamp(.98rem,1.55vw,1.22rem)} .arow.brk .nm{color:var(--accent);font-weight:700}
+  .arow .tm{font-variant-numeric:tabular-nums;color:var(--brand);font-weight:600;font-size:.96rem;white-space:nowrap}
+  .tl{display:flex;flex-direction:column;margin-top:2px;position:relative}
+  .tl::before{content:"";position:absolute;right:104px;top:8px;bottom:8px;width:2px;background:var(--line)}
+  .tlrow{display:grid;grid-template-columns:104px 1fr;gap:22px;padding:7px 0;align-items:start;animation:pop .45s ease both}
+  .tlrow .yr{font-weight:700;color:var(--accent);text-align:left;font-size:clamp(.96rem,1.45vw,1.18rem);position:relative}
+  .tlrow .yr::after{content:"";position:absolute;left:-32px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--brand);border:3px solid var(--paper)}
+  .tlrow .ev b{color:var(--ink);font-size:clamp(1rem,1.55vw,1.26rem)}
+  .tlrow .ev span{display:block;color:var(--ink-soft);font-size:.96rem;margin-top:2px;line-height:1.4}
+  .recipe{background:#10183a;color:#e6ecff;border-radius:16px;padding:22px 26px;margin-top:8px;animation:pop .5s ease both}
+  .recipe h3{font-family:"Secular One";font-weight:400;color:#fff;font-size:1.4rem;margin-bottom:12px}
+  .recipe .row{display:flex;gap:12px;align-items:flex-start;margin-bottom:11px;font-size:clamp(1rem,1.6vw,1.28rem);line-height:1.4}
+  .recipe .row:last-child{margin-bottom:0}
+  .recipe .lbl{flex-shrink:0;background:var(--accent);color:#fff;font-weight:700;font-size:.82rem;padding:4px 11px;border-radius:999px;margin-top:2px}
+  .recipe .tx{color:#cdd6f5}
+  .qz{background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:13px 19px;margin-bottom:9px;animation:pop .45s ease both}
+  .qz .qq{font-weight:700;font-size:clamp(1rem,1.55vw,1.26rem)}
+  .qz .qa{color:var(--good);margin-top:6px;font-size:1rem;line-height:1.45;display:none}
+  body.reveal .qz .qa{display:block}
+  .breakwrap{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;align-items:stretch;margin-top:8px}
+  .bigtime{background:#10183a;color:#fff;border-radius:18px;padding:28px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+  .bigtime .lbl{font-size:1.15rem;color:#9fb0ee;font-weight:600}
+  .bigtime .clk{font-family:"Secular One";font-size:clamp(2.5rem,5.5vw,4.2rem);margin:6px 0}
+  .bigtime .dur{font-size:1.05rem;color:#cdd6f5}
+  .sign{background:var(--accent-soft);border:2px solid var(--accent);border-radius:18px;padding:24px 26px;display:flex;flex-direction:column;justify-content:center}
+  .sign h3{font-family:"Secular One";font-weight:400;color:var(--accent);font-size:clamp(1.4rem,2.8vw,1.9rem);margin-bottom:11px}
+  .sign p{font-size:clamp(1.02rem,1.65vw,1.3rem);line-height:1.52;color:var(--ink)} .sign .pen{font-size:2.3rem;margin-bottom:6px}
+  .bar{position:fixed;left:0;right:0;bottom:0;height:6px;z-index:40}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .35s ease}
+  .ctl{position:fixed;bottom:18px;left:22px;display:flex;gap:8px;z-index:50}
+  .ctl button{border:none;cursor:pointer;font-family:inherit;font-weight:600;font-size:.92rem;background:var(--paper-2);color:var(--ink);border:1px solid var(--line);width:42px;height:42px;border-radius:11px;display:grid;place-items:center;box-shadow:0 6px 16px -8px rgba(20,29,51,.4);transition:.2s}
+  .ctl button:hover{transform:translateY(-2px);border-color:var(--brand);color:var(--brand)}
+  .ctl button.wide{width:auto;padding:0 16px;gap:7px} .ctl button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .counter{position:fixed;bottom:22px;right:22px;z-index:50;font-weight:600;color:var(--ink-soft);background:var(--paper-2);border:1px solid var(--line);padding:8px 16px;border-radius:11px;font-variant-numeric:tabular-nums;box-shadow:0 6px 16px -8px rgba(20,29,51,.4)}
+  .counter b{color:var(--brand)}
+  .hint{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;font-size:.82rem;padding:8px 18px;border-radius:999px;opacity:.92;animation:fade .5s ease, hideHint .5s ease 6s forwards}
+  @keyframes hideHint{to{opacity:0;visibility:hidden}}
+  @media(max-width:760px){.grid2,.grid3,.grid4,.two-tone,.breakwrap{grid-template-columns:1fr}.slide{padding:22px 18px 84px}.arow{grid-template-columns:auto 1fr}.arow .tm{grid-column:2;text-align:right}.ctl{left:10px;bottom:12px}.counter{right:10px;bottom:14px}.tl::before{right:74px}.tlrow{grid-template-columns:74px 1fr;gap:16px}}
+  @media print{body{overflow:visible;height:auto}.slide{display:flex!important;position:relative;page-break-after:always;min-height:auto;border-bottom:2px solid var(--line);overflow:visible}.ctl,.counter,.bar,.hint{display:none!important}.qz .qa{display:block}}
+</style>
+</head>
+<body>
+<div class="hint">⬅️ ➡️ מעבר שקופיות · F למסך מלא · R לחשיפת תשובות</div>
+<div class="deck" id="deck">
+<section class="slide active"><div class="meta"><span class="tag">שיעור 3 / 10</span><span class="tag time">23/06/2026 · 17:00–20:15</span><span class="tag ghost">4 שעות אקדמיות</span></div>
+<div class="body"><h1 class="title">מודלי שפה<br>והיכרות עם ChatGPT</h1>
+<p class="sub">מהצ׳אטבוט הראשון בהיסטוריה ועד הכלים של היום — ואיך לדבר איתם נכון כדי לקבל בדיוק מה שרוצים</p>
+<div class="callout brand" style="margin-top:24px">עד עכשיו הכרנו מהי AI ואיפה היא עובדת בעולם. היום נתקרב אל הכלי שאיתו אנחנו עובדים — <b>מודל השפה</b>. נבין מה קורה בתוכו, נכיר את ChatGPT שהפך את כולם למשתמשים, ובעיקר נלמד את הכישור הכי שימושי בקורס: <b>איך לבקש נכון.</b></div></div></section>
+<section class="slide"><div class="meta"><span class="tag st">פתיחה</span></div><div class="body"><h2 class="head">הצ׳אטבוט הראשון — והמזכירה שהתאהבה בו</h2>
+<div class="story"><div class="yr">MIT · 1966</div>
+<p>הרבה לפני ChatGPT, חוקר בשם יוזף וייצנבאום בנה תוכנה פשוטה בשם <b>ELIZA</b>, שחיקתה פסיכולוג. כל מה שהיא עשתה היה להחזיר את דברי המשתמש כשאלה: אם כתבת ״אני עצוב״, היא ענתה ״מדוע אתה עצוב?״. טריק פשוט מאוד, בלי שום הבנה אמיתית.</p>
+<p>אבל קרה דבר מפתיע: אנשים <b>נקשרו אליה</b>. המזכירה של וייצנבאום ביקשה ממנו לצאת מהחדר כדי שתוכל ״לדבר איתה בפרטיות״. הם ייחסו לתוכנה הבנה ורגש — שלא היו שם.</p>
+<p class="moral">בני אדם נוטים לייחס למכונה ״הבנה״ גם כשאין. נזכור את זה כל הקורס: הכלי נשמע אנושי ובטוח — אבל מאחורי הקלעים הוא עדיין מנחש מילים.</p></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">מטרות המפגש</span></div><div class="body"><h2 class="head">מה ניקח מהמפגש הזה</h2>
+<div class="read"><p>עד סוף הערב כל אחד יוכל:</p></div>
+<ul class="points num" style="margin-top:12px">
+<li>להסביר בפשטות <b>מה זה מודל שפה</b> ואיך הוא ״חושב״</li>
+<li>לדעת מה זה <b>ChatGPT</b>, מי בנה אותו, ובמה הוא דומה ל‑Gemini</li>
+<li>להכיר את <b>7 הדברים</b> שאפשר לבקש מהכלי, ולכתוב בקשות טובות</li>
+<li>לנהל <b>שיחה מרובת שלבים</b> שמשפרת תוצאה צעד אחר צעד</li></ul>
+<div class="callout">הכישור המרכזי היום הוא ״ניסוח בקשה״ — הדבר שיקבע אם תקבלו תשובה בינונית או מצוינת. זה שווה זהב.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">מבנה הערב</span></div><div class="body"><h2 class="head">מה עושים היום</h2>
+<div class="agenda" style="margin-top:8px">
+<div class="arow"><span class="dot"></span><span class="nm">פתיחה וחזרה</span><span class="tm">17:00–17:15</span></div>
+<div class="arow"><span class="dot"></span><span class="nm">מה זה מודל שפה · איך הוא בנוי · איך הוא קורא</span><span class="tm">17:15–18:00</span></div>
+<div class="arow"><span class="dot"></span><span class="nm">מ‑ELIZA ל‑ChatGPT · משפחת הכלים</span><span class="tm">18:00–18:30</span></div>
+<div class="arow brk"><span class="dot"></span><span class="nm">הפסקה + חתימת נוכחות ✍️</span><span class="tm">18:30–18:45</span></div>
+<div class="arow"><span class="dot"></span><span class="nm">7 הדברים שאפשר לבקש · אומנות הבקשה</span><span class="tm">18:45–19:25</span></div>
+<div class="arow"><span class="dot"></span><span class="nm">הדגמות · מתכון לבקשה טובה</span><span class="tm">19:25–19:50</span></div>
+<div class="arow"><span class="dot"></span><span class="nm">תרגול · סיכום ושיעורי בית</span><span class="tm">19:50–20:15</span></div></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">מודל שפה</span><span class="tag time">17:15–18:00</span></div><div class="body"><h2 class="head">מה זה ״מודל שפה״?</h2>
+<div class="read"><p>בשיעור הראשון אמרנו שמודל שפה הוא כמו <b>תיקון אוטומטי חכם מאוד</b> — הוא משלים את המילה הבאה. עכשיו נעמיק קצת.</p>
+<p>״מודל שפה גדול״ (באנגלית LLM) הוא תוכנה שאומנה על כמות עצומה של טקסט, עד שהיא מצוינת בלנחש מה הגיוני שיבוא אחרי כל מילה. כשאתם שואלים שאלה, היא בונה את התשובה מילה‑מילה — כל פעם בוחרת את ההמשך הסביר ביותר.</p></div>
+<div class="callout brand"><span class="k">למה ״גדול״?</span>כי הוא אומן על כמות אדירה של טקסט ויש לו מיליארדי ״כפתורי כוונון״ פנימיים. ככל שגדול ומאומן יותר — חכם ומדויק יותר.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">איך הוא בנוי</span></div><div class="body"><h2 class="head">שלושה שלבים, בשפה פשוטה</h2>
+<div class="grid3" style="margin-top:6px">
+<div class="card"><h3>1 · אוסף טקסט</h3><p>מאכילים את המודל בכמות עצומה של טקסט — ספרים, אתרים, מאמרים.</p><div class="eg"><b>כמו:</b> ילד ששומע מיליוני משפטים.</div></div>
+<div class="card"><h3>2 · אימון</h3><p>שוב ושוב הוא מנחש את המילה הבאה, טועה, ומכוון את עצמו — מיליארדי פעמים.</p><div class="eg"><b>כמו:</b> תרגול עד שזה ״נכנס לאוזן״.</div></div>
+<div class="card"><h3>3 · שימוש</h3><p>עכשיו, כשאתם שואלים, הוא משלים תשובה מילה‑מילה לפי מה שלמד.</p><div class="eg"><b>כמו:</b> מומחה שעונה ממה שקרא.</div></div></div>
+<div class="callout"><span class="q">שאלה לכיתה:</span> אם הוא למד רק עד תאריך מסוים — מה הוא <b>לא</b> יודע? (תשובה: חדשות עדכניות שקרו אחרי שאומן. לכן לפעמים צריך לתת לו מידע עדכני בעצמנו.)</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">הצצה מתחת למכסה</span></div><div class="body"><h2 class="head">איך הכלי ״קורא״ — בחתיכות</h2>
+<div class="read"><p>עובדה מפתיעה: הכלי לא קורא מילים שלמות כמונו. הוא מפרק את הטקסט ל<b>חתיכות קטנות</b> (באנגלית ״טוקנים״) — לפעמים מילה, לפעמים חצי מילה — ועובד איתן.</p>
+<p>למה זה חשוב לכם לדעת? כי זה מסביר שתי תופעות: למה לפעמים הוא מתבלבל באיות של מילה נדירה, ולמה לטקסט ארוך מאוד יש ״גבול״ — יש כמות חתיכות שהוא יכול להחזיק ״בראש״ בבת אחת.</p></div>
+<div class="callout brand"><span class="k">בשורה אחת</span>לא חייבים לזכור את המילה ״טוקן״. רק לזכור: הכלי עובד בחתיכות, יש לו ״זיכרון עבודה״ מוגבל, ולכן לטקסט ארוך מאוד כדאי לפצל לחלקים.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag st">הטכנולוגיה</span></div><div class="body"><h2 class="head">הרעיון ששינה הכול</h2>
+<div class="story"><div class="yr">גוגל · 2017</div>
+<p>במשך שנים מודלי שפה היו בינוניים. ואז, ב‑2017, קבוצת חוקרים בגוגל פרסמה מאמר עם שם קליט: <b>״Attention Is All You Need״</b> (״תשומת לב זה כל מה שצריך״). הם הציגו ארכיטקטורה חדשה בשם <b>Transformer</b>.</p>
+<p>הרעיון המרכזי: לתת למודל לשים ״תשומת לב״ למילים החשובות במשפט, גם אם הן רחוקות זו מזו. זה נשמע טכני, אבל זו בדיוק הפריצה ש<b>איפשרה את כל מודלי השפה של היום</b> — Gemini, ChatGPT וכל השאר.</p>
+<p class="moral">האות ״T״ במילה ChatGPT היא בדיוק זה — Transformer. כל הכלים שנשתמש בהם נשענים על הרעיון מ‑2017.</p></div></div></section>
+<section class="slide"><div class="meta"><span class="tag st">היכרות</span><span class="tag time">18:00–18:30</span></div><div class="body"><h2 class="head">הכירו את ChatGPT</h2>
+<div class="story"><div class="yr">חברת OpenAI · נובמבר 2022</div>
+<p>בסוף 2022 חברה בשם <b>OpenAI</b> פתחה לציבור כלי בשם <b>ChatGPT</b>. תוך כחודשיים בלבד הוא הגיע ל‑<b>כ‑100 מיליון משתמשים</b> — מההתפשטויות המהירות אי פעם. פתאום כל אדם יכול היה לשוחח עם בינה מלאכותית, בשפה רגילה.</p>
+<p>השם עצמו מספר את הסיפור: <b>Chat</b> (שיחה) + <b>GPT</b>, ראשי תיבות של ״Generative Pre‑trained Transformer״ — ״טרנספורמר שאומן מראש ויודע לייצר טקסט״. בדיוק כל מה שלמדנו.</p>
+<p class="moral">ChatGPT לא המציא את הטכנולוגיה — הוא הביא אותה לכולם, בממשק פשוט של שיחה. זה מה שהצית את המהפכה.</p></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">אותה משפחה</span></div><div class="body"><h2 class="head">ChatGPT, Gemini — אותו עיקרון</h2>
+<div class="read"><p>שם הקורס מזכיר את ChatGPT, ובצדק — הוא הכי מפורסם. אבל חשוב להבין: כל הכלים האלה הם <b>מודלי שפה מאותה משפחה</b>, ועובדים אותו דבר. אנחנו מתאמנים על Gemini, והכול יעבוד גם שם:</p></div>
+<div class="two-tone" style="margin-top:10px">
+<div class="tt a"><h3>ChatGPT</h3><ul><li>של חברת OpenAI</li><li>הכלי שהצית את המהפכה ב‑2022</li><li>מצוין בכתיבה ובשיחה</li></ul></div>
+<div class="tt b"><h3>Gemini</h3><ul><li>של Google</li><li>הכלי שנתאמן עליו בקורס</li><li>משתלב עם Gmail, Docs ו‑Drive</li></ul></div></div>
+<div class="callout brand">מה שלומדים על אחד — עובד על השני. בשיעור 6 נשווה ביניהם לעומק, כולל את Claude. היום: מתאמנים ב‑Gemini.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">משפחת הכלים</span></div><div class="body"><h2 class="head">מי עוד יש במשפחה?</h2>
+<div class="read"><p>ChatGPT היה הראשון שפרץ, אבל היום יש כמה כלים מצוינים — תחרות בריאה שדוחפת את כולם להשתפר. כולם מודלי שפה, וכולם עובדים בדומה:</p></div>
+<div class="grid3" style="margin-top:10px">
+<div class="card"><h3>🟢 ChatGPT</h3><p>של OpenAI. הכי מוכר, מצוין לכתיבה ולשיחה כללית.</p></div>
+<div class="card"><h3>🔵 Gemini</h3><p>של Google. משתלב עם השירותים שלכם — Gmail, Docs, Drive.</p></div>
+<div class="card"><h3>🟣 Claude</h3><p>של חברת Anthropic. מצטיין בכתיבה ובעבודה עם מסמכים ארוכים.</p></div></div>
+<div class="callout">אל תרגישו צורך ״לבחור צד״. אפשר להשתמש בכמה, ולכל אחד יתרון קטן משלו. בשיעור 6 נעשה השוואה מסודרת. היום — מתמקדים ב‑Gemini.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">ציר זמן קצר</span></div><div class="body"><h2 class="head">מ‑ELIZA ועד היום</h2>
+<div class="tl" style="margin-top:6px">
+<div class="tlrow"><span class="yr">1966</span><span class="ev"><b>ELIZA — הצ׳אטבוט הראשון</b><span>טריק פשוט, אבל אנשים כבר ייחסו לו הבנה</span></span></div>
+<div class="tlrow"><span class="yr">2017</span><span class="ev"><b>Transformer (גוגל)</b><span>הפריצה שאיפשרה את כל מודלי השפה</span></span></div>
+<div class="tlrow"><span class="yr">2022</span><span class="ev"><b>ChatGPT יוצא לציבור</b><span>100 מיליון משתמשים בחודשיים</span></span></div>
+<div class="tlrow"><span class="yr">2023→</span><span class="ev"><b>Gemini, Claude ואחרים</b><span>תחרות בריאה · העברית משתפרת מאוד</span></span></div>
+<div class="tlrow"><span class="yr">היום</span><span class="ev"><b>כלים חינמיים וטובים לכולם</b><span>וזה בדיוק מה שיש בידיים שלנו</span></span></div></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">הפסקה</span><span class="tag time">18:30–18:45</span></div><div class="body"><h2 class="head">הפסקה — 15 דקות</h2>
+<div class="breakwrap"><div class="bigtime"><div class="lbl">חוזרים בשעה</div><div class="clk">18:45</div><div class="dur">15 דקות · קפה, מים, ואוויר</div></div>
+<div class="sign"><div class="pen">✍️</div><h3>לפני שיוצאים — חתימת נוכחות</h3><p>אנא ודאו שחתמתם על <b>דף הנוכחות</b> שעובר בכיתה. החתימה חשובה לדיווח ולזכאות שלכם בקורס.</p></div></div>
+<div class="callout" style="margin-top:16px">החלק הבא הוא הכי שימושי בקורס: נלמד <b>מה אפשר לבקש</b> ו<b>איך לבקש נכון</b> — הכישור שיהפוך אתכם למשתמשים טובים.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">מה אפשר לבקש</span><span class="tag time">18:45–19:25</span></div><div class="body"><h2 class="head">7 הדברים שהכלי עושה הכי טוב</h2>
+<div class="read"><p>הרבה אנשים תקועים על ״מה בכלל לבקש?״. הנה שבע ״פעלים״ — תזכרו אותם, וכמעט כל משימה תיכנס לאחד מהם:</p></div>
+<div class="grid4" style="margin-top:10px">
+<div class="mini"><div class="ic">📝</div><h4>לנסח</h4><p>לכתוב טיוטה מאפס</p></div>
+<div class="mini"><div class="ic">✂️</div><h4>לסכם</h4><p>לקצר טקסט ארוך</p></div>
+<div class="mini"><div class="ic">🔁</div><h4>לשכתב</h4><p>לשנות טון או סגנון</p></div>
+<div class="mini"><div class="ic">🌍</div><h4>לתרגם</h4><p>בין שפות</p></div>
+<div class="mini"><div class="ic">💡</div><h4>לחשוב</h4><p>רעיונות וסיעור מוחות</p></div>
+<div class="mini"><div class="ic">🧒</div><h4>להסביר</h4><p>מושג בפשטות</p></div>
+<div class="mini"><div class="ic">🔎</div><h4>לבקר</h4><p>למצוא בעיות וסיכונים</p></div>
+<div class="mini"><div class="ic">📋</div><h4>לארגן</h4><p>טבלאות ורשימות</p></div></div>
+<div class="callout good"><span class="q">תרגיל מחשבתי:</span> חשבו על משימה אחת מהיום שלכם — לאיזה ״פועל״ מהשמונה היא שייכת?</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">אומנות הבקשה</span></div><div class="body"><h2 class="head">הסוד: לדבר אל הכלי כמו אל עובד חדש</h2>
+<div class="read"><p>תארו שביקשתם מעובד חדש ומוכשר ״תכין משהו לאירוע״. מה הוא יביא? מי יודע — נתתם לו אפס מידע. אבל אם תגידו ״תכין הזמנה לאירוע התרמה ביום חמישי בערב, לקהל מבוגר, בטון חגיגי, עד חצי עמוד״ — הוא יביא בדיוק מה שצריך.</p>
+<p>מודל שפה הוא בדיוק אותו דבר. ככל שתספרו לו <b>יותר הקשר</b> — התוצאה קרובה יותר למה שרציתם.</p></div>
+<div class="callout brand"><span class="k">ארבעת המרכיבים של בקשה טובה</span><b>מה</b> רוצים · <b>למי</b> זה מיועד · <b>באיזה סגנון/טון</b> · <b>באיזה אורך/פורמט</b>. לא חייבים את כולם בכל פעם — אבל ככל שיש יותר, התוצאה טובה יותר.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">בקשה חלשה מול טובה</span></div><div class="body"><h2 class="head">אותה מטרה — שתי בקשות</h2>
+<div class="two-tone" style="margin-top:6px">
+<div class="tt no"><h3>✗ בקשה חלשה</h3><ul><li>״תכתוב פוסט על אירוע״</li><li>הכלי לא יודע: איזה אירוע? לאיזה קהל? באיזה טון? כמה ארוך?</li><li>התוצאה: כללית, צריך לתקן הרבה</li></ul></div>
+<div class="tt yes"><h3>✓ בקשה טובה</h3><ul><li>״כתוב פוסט קצר לפייסבוק שמזמין משפחות לפיקניק קהילתי ביום שישי בפארק, טון חם ומזמין, עד 4 שורות, עם שורת סיום שמעודדת להירשם״</li><li>הכלי יודע בדיוק מה לעשות</li></ul></div></div>
+<div class="callout good"><span class="k">כלל פשוט לזכור</span>אם קיבלתם תשובה כללית מדי — כנראה הבקשה הייתה כללית מדי. הוסיפו הקשר, ונסו שוב.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">כרטיס לשמירה</span></div><div class="body"><h2 class="head">מתכון לבקשה מושלמת</h2>
+<div class="read"><p>גזרו ושמרו — תבנית שתמיד עובדת. פשוט ממלאים את החלקים:</p></div>
+<div class="recipe">
+<h3>״תהיה [תפקיד], וכתוב [מה] עבור [למי], בטון [איזה], באורך [כמה]. [הקשר נוסף].״</h3>
+<div class="row"><span class="lbl">תפקיד</span><span class="tx">״תהיה יועץ תקשורת״ — נותן לכלי נקודת מבט</span></div>
+<div class="row"><span class="lbl">מה</span><span class="tx">״כתוב הודעה לעיתונות״ — המשימה עצמה</span></div>
+<div class="row"><span class="lbl">למי</span><span class="tx">״עבור תושבי השכונה״ — קהל היעד</span></div>
+<div class="row"><span class="lbl">טון</span><span class="tx">״בטון רשמי אך חם״ — הסגנון</span></div>
+<div class="row"><span class="lbl">אורך</span><span class="tx">״עד 5 שורות״ — ההיקף והפורמט</span></div></div>
+<div class="callout good">לא חייבים את כל החלקים בכל פעם — אבל ככל שתמלאו יותר, התוצאה תהיה מדויקת יותר. שמרו את התבנית הזו בקובץ הערות בטלפון.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">הדגמה חיה</span><span class="tag time">19:25–19:50</span></div><div class="body"><h2 class="head">נראה את ההבדל במו עינינו</h2>
+<div class="read"><p>נקליד ל‑Gemini את אותה משימה בשתי דרכים, ונשווה:</p></div>
+<div class="demo"><div class="prompt weak">תכתוב לי מייל לעובדים.</div>
+<div class="resp">שלום לכולם,<br>רציתי לעדכן אתכם בכמה דברים חשובים. נא לשים לב להודעות הבאות ולפעול בהתאם. תודה על שיתוף הפעולה.<br>בברכה.<br><i>(תשובה כללית ומעורפלת — על מה בכלל המייל?)</i></div></div>
+<div class="demo" style="margin-top:14px"><div class="prompt strong">כתוב מייל קצר ואדיב לעובדי המשרד: מזכיר שמחר ב‑9:00 תתקיים הדרכת חובה על מערכת חדשה בחדר הישיבות, להביא מחשב נייד. טון מקצועי וידידותי, עד 5 שורות.</div>
+<div class="resp"><b>נושא: הדרכה מחר ב‑9:00 — מערכת חדשה</b><br>שלום לכולם,<br>תזכורת קצרה: מחר בשעה 9:00 תתקיים הדרכת חובה על המערכת החדשה, בחדר הישיבות. נא להביא מחשב נייד כדי שנוכל לתרגל יחד. ההדרכה חשובה לכולנו — נשמח לראותכם בזמן.<br>תודה, ונתראה מחר!</div></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">הדגמה חיה</span><span class="tag time">שיחה מרובת שלבים</span></div><div class="body"><h2 class="head">לשפר תוך כדי שיחה</h2>
+<div class="read"><p>גם בקשה טובה אפשר עוד לשפר — פשוט ממשיכים לדבר. הכלי זוכר את ההקשר:</p></div>
+<div class="demo"><div class="prompt solo">תקצר את המייל הקודם ל‑3 שורות בלבד.</div>
+<div class="resp"><b>נושא: הדרכה מחר ב‑9:00</b><br>שלום לכולם, תזכורת: מחר ב‑9:00 הדרכת חובה על המערכת החדשה בחדר הישיבות. נא להביא מחשב נייד. נתראה!</div></div>
+<div class="followup">ואפשר עוד: <b>״תוסיף שורה למי שלא יכול להגיע״</b> · <b>״גרסה לוואטסאפ קבוצתי״</b> · <b>״תוסיף אימוג׳י מתאים בהתחלה״</b></div>
+<div class="callout good"><span class="k">זה הלב של העבודה</span>לא צריך לנסח בקשה מושלמת בפעם הראשונה. מתחילים, ואז מכוונים בשיחה — בדיוק כמו עם עמית לעבודה.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">שני טריקים מתקדמים</span></div><div class="body"><h2 class="head">שני קסמים קטנים שמשדרגים תוצאה</h2>
+<div class="grid2" style="margin-top:6px">
+<div class="card"><h3>🎭 תנו לו תפקיד</h3><p>פתחו את הבקשה ב״תהיה...״. זה ממקד את הכלי בנקודת מבט אחת.</p><div class="eg"><b>דוגמה:</b> ״תהיה מבקר מחמיר וקרא את הפסקה הזו — מה לא ברור בה?״</div></div>
+<div class="card"><h3>🧩 תנו דוגמה</h3><p>הראו לו דוגמה אחת לתוצאה שאתם רוצים, והוא יחקה את הסגנון.</p><div class="eg"><b>דוגמה:</b> ״כתוב כותרות בסגנון הזה: ׳5 דרכים פשוטות ל...׳״</div></div></div>
+<div class="callout brand"><span class="k">למה זה עובד?</span>הכלי מנחש את ההמשך הסביר. כשאתם נותנים לו תפקיד או דוגמה — אתם ״מכוונים את הניחוש״ לכיוון שאתם רוצים. נעמיק בזה בשיעור 7.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">טעויות נפוצות</span></div><div class="body"><h2 class="head">שלוש מלכודות — ואיך להימנע</h2>
+<ul class="points" style="margin-top:6px">
+<li><b>לסמוך על עובדות בלי לבדוק.</b> זוכרים את עורך הדין? הכלי ממציא בביטחון. שמות, מספרים ותאריכים — תמיד מאמתים.</li>
+<li><b>לצפות שידע חדשות עדכניות.</b> הוא אומן עד תאריך מסוים. לאירועים אחרונים — תנו לו את המידע בעצמכם, או השתמשו בכלי עם חיפוש.</li>
+<li><b>להתייאש מתשובה חלשה.</b> במקום להתחיל מחדש — תקנו אותו: ״יותר קצר״, ״פחות רשמי״, ״תתמקד ב...״.</li></ul>
+<div class="callout"><span class="q">ולזכור תמיד:</span> הכלי לא ״מבין״ באמת — בדיוק כמו ELIZA. הוא עוזר מצוין, אבל אנחנו האחראים על התוצאה.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">תרגול מודרך</span><span class="tag time">19:50–20:15</span></div><div class="body"><h2 class="head">תתרגלו בקשות טובות</h2>
+<div class="read"><p>קחו משימה אמיתית, וכתבו בקשה טובה לפי <b>המתכון</b> — מה · למי · סגנון · אורך. נסו ב‑Gemini:</p></div>
+<div class="demo" style="margin-top:8px"><div class="prompt solo">תרגיל 1 · כתבו בקשה לניסוח הודעה שלכם, וכללו בה את כל ארבעת המרכיבים.</div></div>
+<div class="demo" style="margin-top:11px"><div class="prompt solo">תרגיל 2 · קחו בקשה חלשה שכתבתם, ושפרו אותה: הוסיפו קהל, טון ואורך. השוו את שתי התשובות.</div></div>
+<div class="demo" style="margin-top:11px"><div class="prompt solo">תרגיל 3 · נסו טריק ה״תפקיד״: ״תהיה [תפקיד] וכתוב לי [משימה]״.</div></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">תרגול נוסף</span></div><div class="body"><h2 class="head">מהעבודה שלכם</h2>
+<div class="read"><p>בחרו את מה שמתאים, ושימו לב לכלול הקשר מלא:</p></div>
+<div class="demo" style="margin-top:8px"><div class="prompt solo">נסח תשובה לתושב ששואל [שאלה], בטון מכבד ובהיר, עד 4 שורות.</div></div>
+<div class="demo" style="margin-top:11px"><div class="prompt solo">כתוב 3 כותרות לפוסט על [נושא], לקהל [מי], בטון [איזה].</div></div>
+<div class="demo" style="margin-top:11px"><div class="prompt solo">סכם את הטקסט הבא ל‑3 נקודות לקהל לא‑מקצועי (הדביקו פסקה כללית).</div></div>
+<div class="callout good">זכרו: בלי פרטים אישיים אמיתיים. תוכן כללי או מומצא לצורך התרגיל.</div></div></section>
+<section class="slide"><div class="meta"><span class="tag">בדיקת הבנה</span></div><div class="body"><h2 class="head">מה זכרנו מהיום?</h2>
+<div style="margin-top:6px">
+<div class="qz"><div class="qq">1 · מה לימד אותנו הסיפור של ELIZA (1966)?</div><div class="qa">שבני אדם נוטים לייחס למכונה הבנה ורגש גם כשאין — הכלי נשמע אנושי, אבל מתחת לזה הוא מנחש מילים.</div></div>
+<div class="qz"><div class="qq">2 · מה משמעות הראשי תיבות GPT?</div><div class="qa">Generative Pre-trained Transformer — ״טרנספורמר שאומן מראש ויודע לייצר טקסט״.</div></div>
+<div class="qz"><div class="qq">3 · תנו שלושה מתוך ״7 הדברים״ שהכלי עושה היטב.</div><div class="qa">לנסח, לסכם, לשכתב, לתרגם, לחשוב/רעיונות, להסביר, לבקר, לארגן.</div></div>
+<div class="qz"><div class="qq">4 · מהם ארבעת המרכיבים של בקשה טובה?</div><div class="qa">מה רוצים · למי זה מיועד · באיזה סגנון/טון · באיזה אורך/פורמט.</div></div>
+<div class="qz"><div class="qq">5 · קיבלתם תשובה כללית מדי. מה עושים?</div><div class="qa">לא מתחילים מחדש — מתקנים את הבקשה (מוסיפים הקשר) או ממשיכים בשיחה: ״יותר קצר״, ״התמקד ב...״.</div></div></div>
+<div class="read" style="margin-top:6px;opacity:.7"><p style="font-size:1rem">↓ <b>R</b> (או כפתור ״תשובות״) חושף את התשובות</p></div></div></section>
+<section class="slide"><div class="meta"><span class="tag">סיכום</span><span class="tag time">שיעורי בית</span></div><div class="body"><h2 class="head">לקראת המפגש הבא</h2>
+<div class="read"><p>היום הבנו מה קורה בתוך הכלי, והכי חשוב — איך לבקש נכון. בשיעור הבא נראה מקרי בוחן אמיתיים של ארגונים שמשתמשים ב‑AI. עד אז:</p></div>
+<ul class="points num warm" style="margin-top:12px">
+<li>השתמשו ב<b>מתכון לבקשה</b> ונסחו בקשה אחת מלאה — מה, למי, סגנון, אורך</li>
+<li>נסו שיחה מרובת שלבים: בקשה, ואז שניים‑שלושה תיקונים ברצף</li>
+<li>רשות: פתחו חשבון גם ב‑ChatGPT ונסו את אותה בקשה — נשווה בשיעור 6</li></ul>
+<div class="callout brand"><span class="k">סבב סיום</span> מילה אחת מכל אחד: <span class="q">מה השתנה בדרך שבה אתם חושבים על ״לבקש״ מהכלי?</span></div></div></section>
+</div>
+<div class="bar"><i id="bar"></i></div>
+<div class="counter"><b id="cur">1</b> / <span id="tot">1</span></div>
+<div class="ctl"><button id="prev" title="הקודם">→</button><button id="next" title="הבא">←</button><button id="reveal" class="wide" title="תשובות">✓ תשובות</button><button id="fs" title="מסך מלא">⛶</button></div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];let i=0;
+  const cur=document.getElementById('cur'),tot=document.getElementById('tot'),bar=document.getElementById('bar');
+  tot.textContent=slides.length;
+  function show(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('active',k===i));slides[i].scrollTop=0;cur.textContent=i+1;bar.style.width=((i+1)/slides.length*100)+'%';document.body.classList.remove('reveal');document.getElementById('reveal').classList.remove('on');}
+  function next(){show(i+1)} function prev(){show(i-1)}
+  function tr(){document.body.classList.toggle('reveal');document.getElementById('reveal').classList.toggle('on');}
+  document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+  document.getElementById('fs').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen();};
+  document.getElementById('reveal').onclick=tr;
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key===' '||e.key==='ArrowDown')next();else if(e.key==='ArrowRight'||e.key==='ArrowUp')prev();else if(e.key.toLowerCase()==='r')tr();else if(e.key.toLowerCase()==='f')document.getElementById('fs').click();else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);});
+  let sx=0;document.addEventListener('touchstart',e=>sx=e.touches[0].clientX);
+  document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50){dx<0?next():prev()}});
+  show(0);
+</script>
+
+<!-- ===== זכויות יוצרים והגנת תוכן — נוסף אוטומטית ===== -->
+<style>
+  ::selection { background: rgba(242,183,5,.45); color: #16192B; }
+  img, video { -webkit-user-drag: none; user-drag: none; }
+  #cr-badge {
+    position: fixed; inset-inline-start: 12px; bottom: 10px;
+    z-index: 2147483647; pointer-events: none;
+    font-family: 'Assistant', Arial, sans-serif;
+    font-size: 11px; line-height: 1.4; direction: rtl;
+    color: #16192B; background: rgba(255,255,255,.78);
+    border: 1px solid rgba(22,25,43,.14); border-radius: 7px;
+    padding: 4px 9px; backdrop-filter: blur(4px);
+    max-width: 78vw; opacity: .82;
+  }
+  @media print {
+    body::before {
+      content: "© 2026 וובס · כל הזכויות שמורות · webs.co.il";
+      position: fixed; inset: 0; z-index: 9999;
+      display: grid; place-items: center;
+      font-size: 46px; color: rgba(15,110,99,.14);
+      transform: rotate(-28deg); pointer-events: none;
+    }
+  }
+</style>
+
+<div id="cr-badge">© 2026 וובס · כל הזכויות שמורות</div>
+
+<script>
+(function () {
+  "use strict";
+  var NOTICE = "התוכן מוגן בזכויות יוצרים © 2026 וובס. העתקה, הפצה או שימוש מסחרי אסורים ללא אישור בכתב.";
+  var shown = false;
+  function warn() {
+    if (shown) return;
+    shown = true;
+    setTimeout(function () { shown = false; }, 2500);
+    var t = document.createElement("div");
+    t.textContent = NOTICE;
+    t.setAttribute("style",
+      "position:fixed;inset-inline:16px;top:16px;z-index:2147483647;direction:rtl;" +
+      "font-family:Assistant,Arial,sans-serif;font-size:14px;line-height:1.5;" +
+      "background:#16192B;color:#fff;padding:12px 16px;border-radius:10px;" +
+      "box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:520px;margin-inline:auto;text-align:center");
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2400);
+  }
+
+  ["contextmenu", "dragstart", "copy", "cut"].forEach(function (evt) {
+    document.addEventListener(evt, function (e) {
+      e.preventDefault();
+      if (evt === "contextmenu" || evt === "copy" || evt === "cut") warn();
+      return false;
+    }, { capture: true });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var k = (e.key || "").toLowerCase();
+    var mod = e.ctrlKey || e.metaKey;
+    if (k === "f12") { e.preventDefault(); warn(); return false; }
+    if (mod && e.shiftKey && ["i", "j", "c"].indexOf(k) > -1) { e.preventDefault(); warn(); return false; }
+    if (mod && ["c", "x", "u", "s", "p"].indexOf(k) > -1) { e.preventDefault(); warn(); return false; }
+  }, { capture: true });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("img, video").forEach(function (el) { el.draggable = false; });
+  });
+
+  console.log("%c© 2026 וובס — כל הזכויות שמורות · webs.co.il",
+    "background:#0F6E63;color:#fff;padding:6px 12px;border-radius:4px;font-size:13px");
+})();
+</script>
+<!-- ===== סוף בלוק זכויות יוצרים ===== -->
+
+</body>
+</html>

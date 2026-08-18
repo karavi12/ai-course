@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="copyright" content="© 2026 וובס. כל הזכויות שמורות.">
+<meta name="author" content="וובס">
+<meta name="rights" content="All Rights Reserved">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI בעבודה - מהפכת ChatGPT בארגון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&family=Assistant:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#15171C;
+  --ink-2:#23262F;
+  --ink-soft:#4A505C;
+  --paper:#FBFAF6;
+  --paper-2:#F1EDE4;
+  --card:#FFFFFF;
+  --coral:#FF5A3C;
+  --coral-deep:#E8431F;
+  --teal:#0FB5A0;
+  --teal-deep:#0A8C7C;
+  --sun:#FFC93C;
+  --sun-soft:#FFF3CF;
+  --line:rgba(21,23,28,0.12);
+  --line-soft:rgba(21,23,28,0.06);
+  --shadow:0 14px 44px rgba(21,23,28,0.12);
+  --shadow-sm:0 4px 16px rgba(21,23,28,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:'Assistant',system-ui,sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.display{font-family:'Rubik',sans-serif}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:fixed;top:0;right:0;left:0;height:56px;z-index:60;
+  display:flex;align-items:center;gap:14px;
+  padding:0 18px;background:rgba(251,250,246,0.86);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft);
+}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-family:'Rubik';font-size:15px;white-space:nowrap}
+.spark{width:24px;height:24px;flex:none}
+.progress-wrap{flex:1;height:6px;background:var(--paper-2);border-radius:99px;overflow:hidden;max-width:560px;margin:0 auto}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--coral),var(--sun));border-radius:99px;transition:width .35s ease}
+.tb-right{display:flex;align-items:center;gap:8px}
+.counter{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;color:var(--ink-soft);white-space:nowrap}
+.icon-btn{
+  width:38px;height:38px;border:1px solid var(--line);background:var(--card);
+  border-radius:11px;cursor:pointer;display:grid;place-items:center;font-size:16px;
+  transition:transform .15s ease,background .15s ease;color:var(--ink)
+}
+.icon-btn:hover{background:var(--paper-2);transform:translateY(-1px)}
+.icon-btn:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+
+/* ---------- stage / slides ---------- */
+.stage{position:fixed;top:56px;bottom:64px;right:0;left:0;overflow:hidden}
+.slide{
+  position:absolute;inset:0;overflow-y:auto;
+  padding:38px clamp(20px,6vw,84px);
+  opacity:0;visibility:hidden;transform:translateX(-22px);
+  transition:opacity .4s ease,transform .4s ease;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide.dark{background:var(--ink);color:var(--paper)}
+.slide.dark h1,.slide.dark h2{color:#fff}
+.wrap{width:100%;max-width:1080px;margin:0 auto}
+
+/* eyebrow / titles */
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-family:'Rubik';font-weight:700;
+  font-size:13px;letter-spacing:.02em;color:var(--coral);
+  background:rgba(255,90,60,0.10);padding:6px 13px;border-radius:99px;margin-bottom:18px;
+}
+.slide.dark .eyebrow{color:var(--sun);background:rgba(255,201,60,0.14)}
+h1.title{font-size:clamp(30px,5.4vw,62px);font-weight:900;line-height:1.04;letter-spacing:-0.01em}
+h2.title{font-size:clamp(26px,4.2vw,46px);font-weight:800;line-height:1.08;letter-spacing:-0.01em;margin-bottom:10px}
+.lead{font-size:clamp(17px,2.1vw,22px);line-height:1.55;color:var(--ink-soft);max-width:760px;margin-top:16px}
+.slide.dark .lead{color:rgba(251,250,246,0.78)}
+p{line-height:1.6}
+
+/* ---------- hero ---------- */
+.hero{text-align:right}
+.hero .kicker{font-family:'Rubik';font-weight:700;color:var(--sun);font-size:16px;margin-bottom:20px;letter-spacing:.04em}
+.hero h1{font-size:clamp(38px,7vw,86px);font-weight:900;line-height:1;color:#fff}
+.hero h1 .hl{color:var(--coral)}
+.hero-sub{font-size:clamp(18px,2.4vw,26px);color:rgba(251,250,246,0.82);margin-top:22px;max-width:680px;line-height:1.5}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.chip{font-family:'Rubik';font-weight:600;font-size:14px;padding:9px 16px;border-radius:99px;border:1px solid rgba(255,255,255,0.22);color:#fff;background:rgba(255,255,255,0.05)}
+.chip.solid{background:var(--coral);border-color:var(--coral)}
+
+/* ---------- module divider ---------- */
+.mod-num{font-family:'Rubik';font-weight:900;font-size:clamp(80px,20vw,240px);line-height:.8;color:var(--coral);opacity:.9}
+.mod-name{font-family:'Rubik';font-weight:800;font-size:clamp(28px,5vw,56px);margin-top:8px;color:#fff}
+.mod-time{font-family:'Rubik';font-weight:600;color:var(--sun);font-size:18px;margin-top:18px}
+.mod-list{margin-top:26px;display:flex;flex-direction:column;gap:10px;max-width:620px}
+.mod-list div{display:flex;gap:12px;align-items:center;font-size:18px;color:rgba(251,250,246,0.85)}
+.mod-list .d{width:9px;height:9px;border-radius:99px;background:var(--teal);flex:none}
+
+/* ---------- cards / grids ---------- */
+.grid{display:grid;gap:18px;margin-top:26px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow-sm)}
+.card h3{font-size:20px;font-weight:700;margin-bottom:8px}
+.card p{font-size:15.5px;color:var(--ink-soft)}
+.card .ico{font-size:30px;margin-bottom:10px;display:block}
+.slide.dark .card{background:var(--ink-2);border-color:rgba(255,255,255,0.10);color:var(--paper)}
+.slide.dark .card p{color:rgba(251,250,246,0.72)}
+
+/* stat cards */
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px;text-align:center;box-shadow:var(--shadow-sm)}
+.stat .num{font-family:'Rubik';font-weight:900;font-size:clamp(34px,5vw,52px);line-height:1;color:var(--coral)}
+.stat .num.teal{color:var(--teal-deep)}
+.stat .lbl{font-size:14.5px;color:var(--ink-soft);margin-top:10px;font-weight:600}
+
+/* quote / chat bubble */
+.bubble{
+  position:relative;background:#fff;border:1px solid var(--line);border-radius:20px 20px 20px 6px;
+  padding:20px 22px;box-shadow:var(--shadow-sm);font-size:17px;line-height:1.55;max-width:720px;
+}
+.bubble.gpt{background:var(--ink);color:var(--paper);border-color:var(--ink);border-radius:20px 20px 6px 20px}
+.bubble.gpt .who{color:var(--teal)}
+.bubble .who{font-family:'Rubik';font-weight:700;font-size:13px;color:var(--coral);margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.quote-author{margin-top:12px;font-weight:600;color:var(--ink-soft);font-size:15px}
+
+/* before/after bars */
+.bars{display:flex;flex-direction:column;gap:16px;margin-top:8px}
+.bar-row{display:grid;grid-template-columns:120px 1fr auto;align-items:center;gap:14px}
+.bar-row .bl{font-weight:600;font-size:14.5px}
+.bar-track{height:30px;background:var(--paper-2);border-radius:9px;overflow:hidden}
+.bar-fill{height:100%;border-radius:9px;display:flex;align-items:center;justify-content:flex-start;padding:0 10px;color:#fff;font-weight:700;font-size:13px;font-family:'Rubik';transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bar-fill.before{background:#B9B3A6}
+.bar-fill.after{background:linear-gradient(90deg,var(--teal),var(--teal-deep))}
+.bar-row .bv{font-family:'Rubik';font-weight:800;font-size:15px;color:var(--ink)}
+.slide.dark .bar-track{background:rgba(255,255,255,0.10)}
+.slide.dark .bar-row .bv,.slide.dark .bar-row .bl{color:var(--paper)}
+
+/* list */
+.checklist{list-style:none;display:flex;flex-direction:column;gap:12px;margin-top:18px;max-width:820px}
+.checklist li{display:flex;gap:13px;align-items:flex-start;font-size:17px;line-height:1.5}
+.checklist li .mk{width:26px;height:26px;border-radius:8px;background:rgba(15,181,160,0.14);color:var(--teal-deep);display:grid;place-items:center;font-weight:800;flex:none;font-size:14px;margin-top:2px}
+.checklist.warn li .mk{background:rgba(255,90,60,0.13);color:var(--coral-deep)}
+.slide.dark .checklist li{color:var(--paper)}
+
+/* exercise */
+.ex{background:var(--sun-soft);border:1.5px solid var(--sun);border-radius:22px;padding:26px clamp(20px,3vw,32px);box-shadow:var(--shadow-sm);max-width:900px;margin-top:8px}
+.ex-badge{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--sun);font-family:'Rubik';font-weight:700;font-size:13px;padding:6px 14px;border-radius:99px;margin-bottom:14px}
+.ex h3{font-size:22px;font-weight:800;margin-bottom:10px;color:var(--ink)}
+.ex .task{font-size:17.5px;line-height:1.6;color:#2a2d34}
+.ex .hint{margin-top:14px;font-size:15px;color:var(--ink-soft);background:rgba(255,255,255,0.6);border-radius:12px;padding:12px 15px;border:1px dashed rgba(21,23,28,0.18)}
+.reveal-btn{
+  margin-top:20px;font-family:'Rubik';font-weight:700;font-size:16px;
+  background:var(--coral);color:#fff;border:none;border-radius:13px;padding:14px 26px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:10px;transition:transform .15s ease,box-shadow .15s ease,background .15s;
+  box-shadow:0 6px 18px rgba(255,90,60,0.32)
+}
+.reveal-btn:hover{transform:translateY(-2px);background:var(--coral-deep)}
+.reveal-btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.reveal-btn .ar{transition:transform .25s ease}
+.solution{
+  display:grid;grid-template-rows:0fr;overflow:hidden;
+  transition:grid-template-rows .45s ease,margin .45s ease,opacity .4s ease;
+  margin-top:0;opacity:0;
+}
+.solution>.inner{min-height:0;overflow:hidden}
+.solution.show{grid-template-rows:1fr;margin-top:20px;opacity:1}
+.sol-card{background:#fff;border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:0 16px 16px 0;padding:20px 22px}
+.sol-card .st{font-family:'Rubik';font-weight:700;color:var(--teal-deep);font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sol-card p{font-size:16px;line-height:1.62;margin-bottom:10px}
+.sol-card p:last-child{margin-bottom:0}
+.sol-card code{background:var(--paper-2);padding:2px 7px;border-radius:6px;font-family:ui-monospace,monospace;font-size:14px}
+.prompt-box{background:var(--ink);color:#E8F0EF;border-radius:14px;padding:16px 18px;font-size:15px;line-height:1.6;margin:8px 0}
+.prompt-box .pl{color:var(--teal);font-weight:700;font-family:'Rubik';font-size:12px;display:block;margin-bottom:6px}
+
+/* poll */
+.poll{display:grid;gap:12px;margin-top:22px;max-width:640px}
+.poll button{
+  text-align:right;font-family:'Assistant';font-weight:600;font-size:17px;
+  background:var(--ink-2);color:var(--paper);border:1px solid rgba(255,255,255,0.14);
+  border-radius:14px;padding:16px 18px;cursor:pointer;transition:all .18s ease;display:flex;gap:12px;align-items:center
+}
+.poll button:hover{border-color:var(--sun);transform:translateX(-4px)}
+.poll button.sel{background:var(--coral);border-color:var(--coral)}
+.poll button .em{font-size:22px}
+
+/* faq accordion */
+.faq{max-width:880px;margin-top:18px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.faq summary{cursor:pointer;list-style:none;padding:17px 20px;font-family:'Rubik';font-weight:700;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';font-size:24px;color:var(--coral);font-weight:700}
+.faq details[open] summary::after{content:'\2212'}
+.faq .ans{padding:0 20px 18px;font-size:16px;line-height:1.6;color:var(--ink-soft)}
+
+/* misc */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;margin-top:22px}
+.note{font-size:14px;color:var(--ink-soft);margin-top:18px;font-style:italic}
+.slide.dark .note{color:rgba(251,250,246,0.6)}
+.tag{display:inline-block;font-family:'Rubik';font-weight:700;font-size:12px;padding:4px 10px;border-radius:7px;background:var(--paper-2);color:var(--ink-soft);margin:0 0 0 6px}
+.big-emoji{font-size:clamp(60px,12vw,120px);line-height:1;margin-bottom:10px}
+.kvs{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.kv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:600;font-size:15px}
+.kv b{font-family:'Rubik';color:var(--coral)}
+.src{font-size:12.5px;color:var(--ink-soft);opacity:.8;margin-top:20px}
+.slide.dark .src{color:rgba(251,250,246,0.5)}
+
+/* ---------- bottom nav ---------- */
+.nav{
+  position:fixed;bottom:0;right:0;left:0;height:64px;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:0 20px;background:rgba(251,250,246,0.9);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line-soft);
+}
+.nav-btn{
+  font-family:'Rubik';font-weight:700;font-size:15px;background:var(--ink);color:#fff;
+  border:none;border-radius:13px;padding:12px 22px;cursor:pointer;display:flex;align-items:center;gap:9px;
+  transition:transform .15s ease,opacity .15s
+}
+.nav-btn:hover{transform:translateY(-2px)}
+.nav-btn:disabled{opacity:.32;cursor:default;transform:none}
+.nav-btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.nav-title{font-family:'Rubik';font-weight:600;font-size:14px;color:var(--ink-soft);text-align:center;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- menu overlay ---------- */
+.menu{
+  position:fixed;inset:0;z-index:80;background:rgba(21,23,28,0.55);backdrop-filter:blur(4px);
+  display:none;padding:60px 20px;overflow-y:auto
+}
+.menu.open{display:block}
+.menu-inner{max-width:920px;margin:0 auto;background:var(--paper);border-radius:22px;padding:28px;box-shadow:var(--shadow)}
+.menu-inner h2{font-size:26px;margin-bottom:6px}
+.menu-inner .sub{color:var(--ink-soft);margin-bottom:18px}
+.menu-group{margin-bottom:18px}
+.menu-group .gt{font-family:'Rubik';font-weight:700;color:var(--coral);font-size:14px;margin-bottom:8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.menu-item{display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:11px;cursor:pointer;font-size:15.5px;transition:background .12s}
+.menu-item:hover{background:var(--paper-2)}
+.menu-item.cur{background:rgba(255,90,60,0.12);font-weight:700}
+.menu-item .n{font-family:'Rubik';font-weight:700;font-size:13px;color:var(--ink-soft);width:26px;flex:none}
+.menu-close{position:absolute;top:24px;left:24px}
+
+@media (max-width:760px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr}
+  .bar-row{grid-template-columns:84px 1fr auto;gap:8px}
+  .slide{padding:26px 18px}
+  .brand span{display:none}
+  .nav-title{display:none}
+  .hero{text-align:right}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <svg class="spark" viewBox="0 0 32 32" fill="none"><path d="M16 2l3.4 9.1L29 14.5l-9.6 3.4L16 27l-3.4-9.1L3 14.5l9.6-3.4L16 2z" fill="#FF5A3C"/><circle cx="16" cy="14.5" r="3" fill="#FFC93C"/></svg>
+    <span>AI בעבודה</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="prog"></div></div>
+  <div class="tb-right">
+    <span class="counter" id="counter">1 / 45</span>
+    <button class="icon-btn" id="menuBtn" aria-label="תפריט שקופיות" title="תפריט">☰</button>
+    <button class="icon-btn" id="fsBtn" aria-label="מסך מלא" title="מסך מלא">⛶</button>
+  </div>
+</div>
+
+<div class="stage" id="stage">
+<!-- ===== 1 HERO ===== -->
+<section class="slide dark active" data-module="פתיחה" data-title="שער ההדרכה">
+  <div class="wrap hero">
+    <div class="kicker">סדנת AI לארגון · 4 שעות</div>
+    <h1>בינה מלאכותית <span class="hl">בעבודה</span><br>איך ChatGPT משנה ארגונים</h1>
+    <p class="hero-sub">לא הרצאה על העתיד. סיפורים אמיתיים של חברות שכבר עשו את זה, ותרגול שתעשו בעצמכם תוך כדי.</p>
+    <div class="hero-meta">
+      <span class="chip solid">סיפורים אמיתיים</span>
+      <span class="chip">תרגול אישי</span>
+      <span class="chip">פתרונות מלאים</span>
+      <span class="chip">בלי רקע טכני</span>
+    </div>
+    <p class="src">השתמשו בחיצי המקלדת או בכפתורים למטה כדי לנווט. הכפתור ☰ למעלה פותח את מפת המסע.</p>
+  </div>
+</section>
+
+<!-- ===== 2 AGENDA ===== -->
+<section class="slide" data-module="פתיחה" data-title="סדר היום">
+  <div class="wrap">
+    <span class="eyebrow">✦ מה נעבור היום</span>
+    <h2 class="title">ארבע שעות, ארבעה עולמות</h2>
+    <div class="grid g4">
+      <div class="card"><span class="ico">🧠</span><h3>שעה 1</h3><p>מה זה AI ואיך ChatGPT עובד באמת, בשפה של בני אדם. כולל איפה הוא מבריק ואיפה הוא מפשל.</p></div>
+      <div class="card"><span class="ico">📖</span><h3>שעה 2</h3><p>סיפורים אמיתיים. חברות ענק שמדדו בדיוק כמה הן הרוויחו מ-AI, עם המספרים שהן פרסמו.</p></div>
+      <div class="card"><span class="ico">⚙️</span><h3>שעה 3</h3><p>איך זה נוגע לעבודה שלכם. שבעה שימושים מנצחים, ואמנות כתיבת ההוראות ל-GPT.</p></div>
+      <div class="card"><span class="ico">🛠️</span><h3>שעה 4</h3><p>סדנת תרגול. מקרים אמיתיים, בטיחות מידע, וערכת כלים שתיקחו אתכם הביתה.</p></div>
+    </div>
+    <p class="note">בין כל שעה נעצור 5 דקות. סמנו לעצמכם רעיון אחד בכל שעה שתרצו לנסות כבר מחר.</p>
+  </div>
+</section>
+
+<!-- ===== 3 RULES ===== -->
+<section class="slide" data-module="פתיחה" data-title="כללי המשחק">
+  <div class="wrap">
+    <span class="eyebrow">✦ איך נעבוד</span>
+    <h2 class="title">שלושה כללים לסדנה טובה</h2>
+    <ul class="checklist">
+      <li><span class="mk">1</span><div><b>אין שאלה טיפשית.</b> מי שלא שאל אתמול מה זה טוקן, יישאר עם הנקודה הזאת בראש כל הסדנה. עדיף לשאול.</div></li>
+      <li><span class="mk">2</span><div><b>תנסו תוך כדי.</b> בכל פעם שמופיע תרגיל, עצרו רגע וחשבו על התשובה לפני שתלחצו על כפתור הפתרון.</div></li>
+      <li><span class="mk">3</span><div><b>תחשבו על העבודה שלכם.</b> כל דוגמה שתשמעו, שאלו את עצמכם איפה משימה דומה קיימת אצלכם בשולחן.</div></li>
+    </ul>
+    <p class="note">הסדנה בנויה כך שבסופה יהיה לכם רעיון אחד מוכן ליישום, לא עשרה שתשכחו.</p>
+  </div>
+</section>
+
+<!-- ===== 4 POLL ===== -->
+<section class="slide dark" data-module="פתיחה" data-title="סקר פתיחה">
+  <div class="wrap">
+    <span class="eyebrow">✦ רגע לפני שמתחילים</span>
+    <h2 class="title">איפה אתם היום עם AI?</h2>
+    <p class="lead">בלי בושה ובלי תחרות. רק כדי שנבין מאיפה יוצאים. לחצו על מה שהכי מתאר אתכם.</p>
+    <div class="poll">
+      <button><span class="em">🙈</span> לא נגעתי בזה אף פעם, ואני קצת חושש</button>
+      <button><span class="em">🤔</span> ניסיתי פעם-פעמיים, לא הבנתי מה הרעש</button>
+      <button><span class="em">😀</span> משתמש לפעמים, בעיקר לשאלות אקראיות</button>
+      <button><span class="em">🚀</span> כבר בפנים, רוצה להוציא מזה יותר</button>
+    </div>
+    <p class="note">לפי מחקרים, רוב המשתמשים מתחילים מהמקום השני. אחרי הסדנה רובם קופצים שתי דרגות.</p>
+  </div>
+</section>
+
+<!-- ===== 5 HOOK ===== -->
+<section class="slide" data-module="פתיחה" data-title="סיפור הפתיחה">
+  <div class="wrap">
+    <span class="eyebrow">✦ סיפור אמיתי</span>
+    <h2 class="title">700 עובדים בעבודה של חודש</h2>
+    <p class="lead">בפברואר 2024 חברת Klarna הדליקה עוזר שירות לקוחות שמבוסס על המנוע של ChatGPT. תוך 30 יום הוא ניהל 2.3 מיליון שיחות, בערך כמות העבודה של 700 נציגים במשרה מלאה.</p>
+    <div class="bubble" style="margin-top:24px">
+      <div class="who"><svg class="spark" style="width:18px;height:18px" viewBox="0 0 32 32"><path d="M16 2l3.4 9.1L29 14.5l-9.6 3.4L16 27l-3.4-9.1L3 14.5l9.6-3.4L16 2z" fill="#FF5A3C"/></svg> השאלה שתלווה אותנו כל היום</div>
+      איך מגיעים מ-11 דקות המתנה לשיחת שירות, לפחות משתי דקות, בלי לפטר אף אחד? ועוד יותר מעניין, מה Klarna גילתה שנה אחר כך שגרם לה לשנות כיוון. נגיע לזה בשעה השנייה.
+    </div>
+    <p class="src">מקור: Klarna, הודעה לעיתונות, פברואר 2024</p>
+  </div>
+</section>
+
+<!-- ===== 6 MODULE 1 DIVIDER ===== -->
+<section class="slide dark" data-module="שעה 1 · יסודות" data-title="שעה 1 - פתיחת מודול">
+  <div class="wrap">
+    <div class="mod-num">1</div>
+    <div class="mod-name">מה זה הדבר הזה בכלל</div>
+    <div class="mod-time">⏱ כ-60 דקות</div>
+    <div class="mod-list">
+      <div><span class="d"></span> מה זה בינה מלאכותית, ומה מיוחד דווקא ב-ChatGPT</div>
+      <div><span class="d"></span> איך זה עובד מתחת למכסה המנוע, בלי נוסחאות</div>
+      <div><span class="d"></span> איפה הוא גאון, ואיפה כדאי לא לסמוך עליו בכלל</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 7 WHAT IS AI ===== -->
+<section class="slide" data-module="שעה 1 · יסודות" data-title="מה זה בינה מלאכותית">
+  <div class="wrap">
+    <span class="eyebrow">✦ ההגדרה הפשוטה</span>
+    <h2 class="title">בינה מלאכותית במשפט אחד</h2>
+    <p class="lead">תוכנה שלומדת לזהות דפוסים מתוך הרבה מאוד דוגמאות, ואז משתמשת בדפוסים האלה כדי להתמודד עם מצב חדש שהיא לא ראתה קודם.</p>
+    <div class="grid g3" style="margin-top:30px">
+      <div class="card"><span class="ico">📧</span><h3>סינון ספאם</h3><p>ראה מיליוני מיילים, למד איך נראה ספאם, מסנן מיילים חדשים. זה AI שאתם משתמשים בו שנים.</p></div>
+      <div class="card"><span class="ico">🗺️</span><h3>ניווט בכביש</h3><p>Waze מנבא פקקים מתוך נתוני נסיעה של מיליוני אנשים. גם זה בינה מלאכותית.</p></div>
+      <div class="card"><span class="ico">🎬</span><h3>המלצות תוכן</h3><p>נטפליקס שמנחש מה תאהבו לפי מה שצפיתם. דפוסים, שוב דפוסים.</p></div>
+    </div>
+    <p class="note">המסקנה הנעימה, אתם כבר חיים עם AI שנים. מה שהשתנה ב-2022 זה סוג חדש לגמרי שלו.</p>
+  </div>
+</section>
+
+<!-- ===== 8 GENERATIVE ===== -->
+<section class="slide" data-module="שעה 1 · יסודות" data-title="מה חדש ב-Generative AI">
+  <div class="wrap">
+    <span class="eyebrow">✦ הקפיצה הגדולה</span>
+    <h2 class="title">מה ChatGPT עושה שונה</h2>
+    <div class="split">
+      <div class="card">
+        <h3>AI הישן</h3>
+        <p style="font-size:16px">ידע <b>לסווג ולנבא</b>. ספאם או לא ספאם. פקק או לא פקק. תשובות מתוך רשימה סגורה. הוא בחר מבין אפשרויות קיימות.</p>
+      </div>
+      <div class="card" style="border-color:var(--coral);box-shadow:0 8px 28px rgba(255,90,60,0.18)">
+        <h3 style="color:var(--coral-deep)">AI יוצר</h3>
+        <p style="font-size:16px">יודע <b>לייצר משהו חדש</b>. טקסט, מייל, סיכום, קוד, רעיון לקמפיין. הוא לא בוחר מרשימה, הוא כותב מאפס בכל פעם.</p>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:26px">המילה Generative פירושה יוצר. במקום לענות כן או לא, הוא מנהל איתכם שיחה ומפיק תוכן. זה ההבדל שהפך אותו לכלי עבודה ולא רק לפילטר ברקע.</p>
+  </div>
+</section>
+
+<!-- ===== 9 WHAT IS CHATGPT ===== -->
+<section class="slide" data-module="שעה 1 · יסודות" data-title="מה זה ChatGPT">
+  <div class="wrap">
+    <span class="eyebrow">✦ ההיכרות</span>
+    <h2 class="title">אז מי זה ChatGPT</h2>
+    <p class="lead">מוצר של חברת OpenAI שעלה לאוויר בנובמבר 2022. תוך חמישה ימים היו לו מיליון משתמשים, ותוך חודשיים מאה מיליון. זאת הייתה ההשקה המהירה בהיסטוריה של מוצר צריכה.</p>
+    <div class="kvs">
+      <div class="kv">השם GPT ראשי תיבות של <b>Generative Pre-trained Transformer</b></div>
+      <div class="kv">בלב המוצר יושב מודל שפה גדול, <b>LLM</b></div>
+      <div class="kv">הוא אומן על <b>כמות עצומה</b> של טקסט מהאינטרנט</div>
+    </div>
+    <p class="lead" style="margin-top:24px">תחשבו עליו כעל בוגר תואר שקרא ספרייה שלמה, כותב מהר, זמין 24 שעות, אבל לפעמים אומר בביטחון מלא דברים שגויים. כל הסדנה הזאת היא איך לעבוד עם בן אדם כזה בצוות.</p>
+  </div>
+</section>
+
+<!-- ===== 10 HOW IT WORKS ===== -->
+<section class="slide dark" data-module="שעה 1 · יסודות" data-title="איך GPT עובד">
+  <div class="wrap">
+    <span class="eyebrow">✦ מתחת למכסה המנוע</span>
+    <h2 class="title">הסוד מאחורי הקסם</h2>
+    <p class="lead">GPT עושה בעצם דבר אחד פשוט באופן מפתיע. הוא מנחש כל הזמן מה המילה הבאה הכי סבירה.</p>
+    <div class="bubble gpt" style="margin-top:24px;max-width:820px">
+      <div class="who">🔮 דוגמה חיה</div>
+      תנו לו את ההתחלה "בוקר טוב, רציתי לבדוק מה מצב ה...". הוא חישב מתוך מיליארדי משפטים שראה, שהמילה הסבירה הבאה היא "הזמנה" או "תשלום". הוא בוחר את הסבירה, מוסיף אותה, ואז מנחש שוב את הבאה. מילה אחרי מילה, ככה נבנית תשובה שלמה.
+    </div>
+    <p class="lead" style="margin-top:22px">הוא לא שולף תשובה ממאגר. הוא בונה אותה בזמן אמת, חתיכה אחרי חתיכה. החתיכות האלה נקראות <b style="color:var(--sun)">טוקנים</b>, בערך הברות או חלקי מילים.</p>
+    <p class="note">זה גם מסביר למה לפעמים הוא ממציא. אם המילה הסבירה לא תמיד נכונה, יוצא משפט שנשמע מצוין אבל לא מדויק.</p>
+  </div>
+</section>
+
+<!-- ===== 11 WHY SMART + HALLUCINATIONS ===== -->
+<section class="slide" data-module="שעה 1 · יסודות" data-title="למה זה מרגיש חכם, ואיפה זה טועה">
+  <div class="wrap">
+    <span class="eyebrow">✦ שתי פנים של אותו מטבע</span>
+    <h2 class="title">גאון ושקרן בו זמנית</h2>
+    <div class="split">
+      <div>
+        <h3 style="font-family:Rubik;font-size:21px;color:var(--teal-deep);margin-bottom:10px">למה זה מרגיש חכם</h3>
+        <p style="font-size:16.5px;line-height:1.6">כי הוא ראה כל כך הרבה טקסט אנושי, שהדפוסים שלו תופסים את הניואנסים של איך אנשים כותבים, מסבירים ומתבדחים. התוצאה זורמת ומשכנעת.</p>
+      </div>
+      <div>
+        <h3 style="font-family:Rubik;font-size:21px;color:var(--coral-deep);margin-bottom:10px">למה הוא ממציא</h3>
+        <p style="font-size:16.5px;line-height:1.6">כשהוא לא יודע, הוא לא נעצר ואומר "אין לי מושג". הוא ממשיך לנחש מילה סבירה הבאה, וכך נולד מידע שנשמע אמין אבל פשוט לא קיים. קוראים לזה הזיה, hallucination.</p>
+      </div>
+    </div>
+    <div class="bubble" style="margin-top:26px;border-color:var(--coral)">
+      <div class="who">⚠️ כלל זהב לכל הסדנה</div>
+      GPT הוא עוזר מצוין לניסוח, לסיכום ולרעיונות. הוא עוזר מסוכן לעובדות, לתאריכים ולמספרים מדויקים. תמיד תאמתו נתון לפני שהוא יוצא החוצה בשם הארגון.
+    </div>
+  </div>
+</section>
+
+<!-- ===== 12 GENERATIONS ===== -->
+<section class="slide" data-module="שעה 1 · יסודות" data-title="הדורות של GPT">
+  <div class="wrap">
+    <span class="eyebrow">✦ קצת היסטוריה מהירה</span>
+    <h2 class="title">דור אחרי דור, חכם יותר</h2>
+    <ul class="checklist">
+      <li><span class="mk">✓</span><div><b>GPT-3.5.</b> הגרסה החינמית שפתחה את המהפכה ב-2022. מהירה, יודעת המון, אבל טועה יותר.</div></li>
+      <li><span class="mk">✓</span><div><b>GPT-4.</b> קפיצת מדרגה ב-2023. מדויקת יותר, מבינה הקשר ארוך, מצליחה במבחנים מקצועיים.</div></li>
+      <li><span class="mk">✓</span><div><b>הדורות הרב-חושיים.</b> מודלים שכבר רואים תמונות, שומעים קול ומדברים בחזרה, ולא רק טקסט.</div></li>
+      <li><span class="mk">✓</span><div><b>מודלים חושבים.</b> דור חדש שלוקח לעצמו זמן לחשוב צעד אחרי צעד לפני שהוא עונה, ומשתפר במשימות מורכבות.</div></li>
+    </ul>
+    <p class="note">אל תתבלבלו מהשמות והגרסאות. העיקרון נשאר זהה, ההבדל הוא בעיקר ברמת הדיוק והיכולות. לעבודה יומיומית, גם הגרסאות הזמינות מספיקות לרוב המשימות.</p>
+  </div>
+</section>
+
+<!-- ===== 13 GOOD AT ===== -->
+<section class="slide" data-module="שעה 1 · יסודות" data-title="במה GPT מבריק">
+  <div class="wrap">
+    <span class="eyebrow">✦ אזור הנוחות שלו</span>
+    <h2 class="title">המשימות שבהן הוא זוהר</h2>
+    <div class="grid g3">
+      <div class="card"><span class="ico">✍️</span><h3>ניסוח וכתיבה</h3><p>מיילים, מודעות, תיאורי מוצר, פוסטים. נותנים לו כיוון, הוא מנסח טיוטה תוך שניות.</p></div>
+      <div class="card"><span class="ico">📄</span><h3>סיכום וזיקוק</h3><p>מסמך של 20 עמודים או תמלול ישיבה הופכים לחמש נקודות עיקריות עם משימות לביצוע.</p></div>
+      <div class="card"><span class="ico">🌍</span><h3>תרגום והתאמה</h3><p>תרגום שמבין הקשר, והתאמת אותו טקסט לקהל אחר או לטון אחר.</p></div>
+      <div class="card"><span class="ico">💡</span><h3>סיעור מוחות</h3><p>שלושים רעיונות לקמפיין, עשרים כותרות, חמש זוויות. נהדר לשבירת דף לבן.</p></div>
+      <div class="card"><span class="ico">🔁</span><h3>שינוי פורמט</h3><p>להפוך פסקה לטבלה, מאמר לסקריפט, רשימה לטקסט שיווקי. עבודת התאמה משעממת שנעלמת.</p></div>
+      <div class="card"><span class="ico">🧩</span><h3>הסבר והנגשה</h3><p>לקחת נושא מסובך ולהסביר אותו פשוט, או לבן 5 או למנכ"ל ממהר.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 14 JAGGED FRONTIER ===== -->
+<section class="slide dark" data-module="שעה 1 · יסודות" data-title="הגבול המשונן">
+  <div class="wrap">
+    <span class="eyebrow">✦ איפה לא לסמוך עליו</span>
+    <h2 class="title">הגבול המשונן</h2>
+    <p class="lead">חוקרי הרווארד שבדקו את GPT קראו לזה "הגבול המשונן". יש משימות שהוא עושה ברמה של מומחה, ולידן ממש משימה שנראית דומה, שבה הוא נכשל בביטחון מלא. הקו ביניהן לא ישר, הוא משונן.</p>
+    <ul class="checklist warn" style="margin-top:22px">
+      <li><span class="mk">✕</span><div><b>חשבון מדויק.</b> הוא מנחש מספרים ולא מחשב אותם, אז חישובים ארוכים יוצאים שגויים. תנו לו מחשבון או אקסל.</div></li>
+      <li><span class="mk">✕</span><div><b>אירועים אחרונים.</b> הוא לא יודע מה קרה אתמול אלא אם חיפש באינטרנט באותו רגע.</div></li>
+      <li><span class="mk">✕</span><div><b>שיפוט וערכים.</b> החלטות שמערבות אתיקה, רגש או אחריות משפטית נשארות אצל בני אדם.</div></li>
+      <li><span class="mk">✕</span><div><b>מקורות ועובדות נדירות.</b> הוא ימציא ציטוט או פסק דין שנשמע אמין לחלוטין. אל תאמצו בלי בדיקה.</div></li>
+    </ul>
+    <p class="src">מבוסס על המחקר Navigating the Jagged Technological Frontier, הרווארד ו-BCG, 2023</p>
+  </div>
+</section>
+
+<!-- ===== 15 EXERCISE 1 ===== -->
+<section class="slide" data-module="שעה 1 · יסודות" data-title="תרגיל 1 - זיהוי משימה מתאימה">
+  <div class="wrap">
+    <span class="eyebrow">✦ תרגול ראשון</span>
+    <h2 class="title">איזו משימה לתת ל-GPT?</h2>
+    <div class="ex">
+      <div class="ex-badge">🎯 תרגיל 1</div>
+      <h3>מי בפנים ומי בחוץ</h3>
+      <p class="task">לפניכם ארבע משימות. החליטו לבד אילו שתיים מתאימות ל-GPT, ואילו שתיים מסוכנות לתת לו בלי בקרה אנושית הדוקה.<br><br>
+      א. לנסח טיוטת מייל התנצלות ללקוח שחיכה יותר מדי.<br>
+      ב. לחשב כמה מע"מ לגבות על חשבונית של 14,380 שקל.<br>
+      ג. לסכם תמלול של ישיבת צוות בת שעה לחמש נקודות.<br>
+      ד. לקבוע אם לפטר עובד על סמך תלונה שהתקבלה.</p>
+      <div class="hint">רמז, תחשבו על הגבול המשונן. ניסוח וזיקוק לעומת חשבון מדויק ושיפוט אנושי.</div>
+      <button class="reveal-btn"><span class="ar">▾</span><span class="lbl">גלה את הפתרון</span></button>
+      <div class="solution"><div class="inner"><div class="sol-card">
+        <div class="st">✓ הפתרון המלא</div>
+        <p><b>מתאימות ל-GPT, א ו-ג.</b> ניסוח מייל וזיקוק תמלול הם בדיוק אזור הנוחות שלו. הוא ייתן טיוטה מצוינת תוך שניות, ואתם רק תערכו ותאשרו.</p>
+        <p><b>מסוכנות בלי בקרה, ב ו-ד.</b> משימה ב היא חישוב מדויק, וכאן הוא עלול לנחש מספר שגוי בביטחון. אם בכל זאת, בקשו ממנו להראות את החישוב או תנו לו לכתוב נוסחה לאקסל. משימה ד היא החלטה עם אחריות אנושית ומשפטית כבדה. GPT יכול לעזור לנסח את התהליך או לרכז את העובדות, אבל ההחלטה נשארת אצל בן אדם.</p>
+        <p>הכלל לזכור, תנו לו לנסח ולסכם בחופשיות, ותחזיקו ביד חזקה כשמדובר במספרים ובהחלטות.</p>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 16 MODULE 2 DIVIDER ===== -->
+<section class="slide dark" data-module="שעה 2 · סיפורים אמיתיים" data-title="שעה 2 - פתיחת מודול">
+  <div class="wrap">
+    <div class="mod-num">2</div>
+    <div class="mod-name">זה לא תיאוריה, זה קרה</div>
+    <div class="mod-time">⏱ כ-60 דקות</div>
+    <div class="mod-list">
+      <div><span class="d"></span> Klarna, גם ההצלחה הגדולה וגם הטעות שתיקנו</div>
+      <div><span class="d"></span> Morgan Stanley, 98 אחוז מהיועצים אימצו</div>
+      <div><span class="d"></span> מחקר הרווארד, מה קורה כשנותנים ל-758 אנשים GPT</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 17 CASE INTRO ===== -->
+<section class="slide" data-module="שעה 2 · סיפורים אמיתיים" data-title="מבוא למקרי בוחן">
+  <div class="wrap">
+    <span class="eyebrow">✦ למה דווקא סיפורים</span>
+    <h2 class="title">מספרים שחברות פרסמו בעצמן</h2>
+    <p class="lead">כל מקרה שתראו עכשיו לא הומצא בשבילי. אלה נתונים שהחברות עצמן פרסמו בהודעות לעיתונות, או שחוקרים מאוניברסיטאות מדדו בניסוי מבוקר.</p>
+    <p class="lead" style="margin-top:14px">בחרתי בכוונה מקרים מתחומים שונים, פיננסים, שירות לקוחות וייעוץ, כדי שתראו שהדפוס חוזר על עצמו. ולא הסתרתי את החלקים הפחות מחמיאים, כי שם נמצא הלקח הכי חשוב.</p>
+    <div class="kvs">
+      <div class="kv">🏦 <b>Klarna</b> · פינטק</div>
+      <div class="kv">📈 <b>Morgan Stanley</b> · ניהול הון</div>
+      <div class="kv">🎓 <b>הרוורד ו-BCG</b> · מחקר</div>
+      <div class="kv">☎️ <b>חברת Fortune 500</b> · מוקד שירות</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 18 KLARNA 1 ===== -->
+<section class="slide" data-module="שעה 2 · סיפורים אמיתיים" data-title="Klarna - העלייה">
+  <div class="wrap">
+    <span class="eyebrow">🏦 מקרה 1 · Klarna</span>
+    <h2 class="title">העוזר שניהל 2.3 מיליון שיחות</h2>
+    <p class="lead">חברת הפינטק השוודית Klarna בנתה עם OpenAI עוזר שירות לקוחות. אלה המספרים שהיא פרסמה אחרי חודש פעילות.</p>
+    <div class="grid g4" style="margin-top:24px">
+      <div class="stat"><div class="num">2.3M</div><div class="lbl">שיחות בחודש הראשון</div></div>
+      <div class="stat"><div class="num">700</div><div class="lbl">עבודה שווה לכך של 700 נציגים</div></div>
+      <div class="stat"><div class="num teal">25%</div><div class="lbl">ירידה בפניות חוזרות</div></div>
+      <div class="stat"><div class="num teal">35+</div><div class="lbl">שפות, סביב השעון</div></div>
+    </div>
+    <h3 style="font-family:Rubik;margin:28px 0 12px;font-size:18px">זמן הטיפול בפנייה</h3>
+    <div class="bars">
+      <div class="bar-row"><div class="bl">לפני</div><div class="bar-track"><div class="bar-fill before" data-w="100%">11 דקות</div></div><div class="bv">11 דק'</div></div>
+      <div class="bar-row"><div class="bl">אחרי</div><div class="bar-track"><div class="bar-fill after" data-w="18%">פחות מ-2</div></div><div class="bv">~2 דק'</div></div>
+    </div>
+    <p class="src">מקור: Klarna ו-OpenAI, פברואר 2024. שיפור משוער ברווח של כ-40 מיליון דולר ב-2024, מול השקעה של כ-2 עד 3 מיליון דולר.</p>
+  </div>
+</section>
+
+<!-- ===== 19 KLARNA 2 ===== -->
+<section class="slide dark" data-module="שעה 2 · סיפורים אמיתיים" data-title="Klarna - הצד השני והלקח">
+  <div class="wrap">
+    <span class="eyebrow">🏦 מקרה 1 · הפרק שלא מספרים</span>
+    <h2 class="title">ואז הם החזירו בני אדם</h2>
+    <p class="lead">במאי 2025, יותר משנה אחרי, Klarna הודיעה שהיא מגייסת חזרה נציגים אנושיים. למה? כי בפניות פשוטות ה-AI היה מצוין, אבל בתלונות מורכבות, סכסוכים רגישים ומקרים רגשיים, האיכות ירדה.</p>
+    <div class="bubble gpt" style="margin-top:22px;max-width:820px">
+      <div class="who">💬 המנכ"ל סבסטיאן סימיאטקובסקי</div>
+      ההתחלה הייתה בעיניים על חיסכון בעלויות, ואולי לא העריכו מספיק את המחיר של זה. בעולם של אוטומציה, אין דבר יקר יותר משיחה אנושית באמת טובה. ללקוח תמיד יהיה בן אדם אם הוא רוצה.
+    </div>
+    <div class="bubble" style="margin-top:20px;border-color:var(--teal);max-width:820px">
+      <div class="who" style="color:var(--teal-deep)">✓ הלקח שתיקחו אתכם</div>
+      <span style="color:var(--ink)">המודל המנצח הוא רצפה של AI ותקרה של בני אדם. ה-AI מטפל בנפח הגדול של הפשוט והחוזר, ובני אדם נכנסים ברגע שיש מורכבות, רגש או אחריות. הדרך לא הייתה להסיר את ה-AI, אלא לדעת איפה לעצור אותו. אגב, גם ב-2025 ה-AI עדיין מטפל בשני שליש מהפניות, ובעבודה שווה ל-853 נציגים.</span>
+    </div>
+    <p class="src">מקור: דיווחי Bloomberg ו-CX Dive, מאי 2025</p>
+  </div>
+</section>
+
+<!-- ===== 20 MORGAN STANLEY 1 ===== -->
+<section class="slide" data-module="שעה 2 · סיפורים אמיתיים" data-title="Morgan Stanley - האימוץ">
+  <div class="wrap">
+    <span class="eyebrow">📈 מקרה 2 · Morgan Stanley</span>
+    <h2 class="title">כשהיועצים בעצמם אימצו</h2>
+    <p class="lead">בנק ההשקעות Morgan Stanley נתן ליועצי ההשקעות שלו עוזר מבוסס GPT-4 שיודע לחפש בתוך מאגר של מאות אלפי מסמכי מחקר פנימיים, ולענות בשפה רגילה עם הפניות למקור.</p>
+    <div class="grid g3" style="margin-top:24px">
+      <div class="stat"><div class="num">98%</div><div class="lbl">מצוותי היועצים אימצו את הכלי</div></div>
+      <div class="stat"><div class="num teal">350K+</div><div class="lbl">מסמכי מחקר נגישים בשנייה</div></div>
+      <div class="stat"><div class="num teal">~30 דק'</div><div class="lbl">נחסכות לכל פגישה בכתיבת סיכום</div></div>
+    </div>
+    <h3 style="font-family:Rubik;margin:28px 0 12px;font-size:18px">יכולת איתור המידע הנכון</h3>
+    <div class="bars">
+      <div class="bar-row"><div class="bl">לפני</div><div class="bar-track"><div class="bar-fill before" data-w="20%">20%</div></div><div class="bv">20%</div></div>
+      <div class="bar-row"><div class="bl">אחרי</div><div class="bar-track"><div class="bar-fill after" data-w="80%">80%</div></div><div class="bv">80%</div></div>
+    </div>
+    <p class="src">מקור: OpenAI ו-Morgan Stanley. שיעור איתור המסמך הרלוונטי קפץ מ-20 ל-80 אחוז.</p>
+  </div>
+</section>
+
+<!-- ===== 21 MORGAN STANLEY 2 ===== -->
+<section class="slide" data-module="שעה 2 · סיפורים אמיתיים" data-title="Morgan Stanley - Debrief והלקח">
+  <div class="wrap">
+    <span class="eyebrow">📈 מקרה 2 · הכלי השני</span>
+    <h2 class="title">העוזר שיושב בפגישה במקומך</h2>
+    <p class="lead">אחרי ההצלחה של עוזר המחקר, הבנק השיק כלי בשם Debrief. באישור הלקוח, הוא מקשיב לשיחת הזום, רושם הערות, מזהה משימות להמשך, מנסח טיוטת מייל סיכום, ושומר הכל ישירות במערכת ניהול הלקוחות.</p>
+    <ul class="checklist" style="margin-top:18px">
+      <li><span class="mk">✓</span><div>היועץ מפסיק לרשום במהלך הפגישה, ומקשיב באמת ללקוח.</div></li>
+      <li><span class="mk">✓</span><div>אחרי הפגישה הוא רק עובר על הטיוטה, מתקן ושולח. דקות במקום חצי שעה.</div></li>
+      <li><span class="mk">✓</span><div>נקודה קריטית, היועץ תמיד מאשר ועורך לפני ששום דבר יוצא ללקוח.</div></li>
+    </ul>
+    <div class="bubble" style="margin-top:24px;border-color:var(--teal)">
+      <div class="who" style="color:var(--teal-deep)">✓ הלקח</div>
+      <span style="color:var(--ink)">שימו לב שאף אחד פה לא הוחלף. ה-AI לקח את העבודה האפורה, הרישום והניסוח, והחזיר ליועצים את הזמן לדבר עם אנשים. זה הדפוס, להעצים את העובד, לא להחליף אותו.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 22 BCG STUDY ===== -->
+<section class="slide dark" data-module="שעה 2 · סיפורים אמיתיים" data-title="מחקר הרווארד ו-BCG">
+  <div class="wrap">
+    <span class="eyebrow">🎓 מקרה 3 · מחקר מבוקר</span>
+    <h2 class="title">מה קרה ל-758 יועצים עם GPT</h2>
+    <p class="lead">חוקרים מהרווארד, MIT ו-וורטון לקחו 758 יועצים מ-BCG, חילקו אותם לקבוצות, ונתנו רק לחלק מהם גישה ל-GPT-4. אחר כך מדדו את התוצאות על משימות אמיתיות.</p>
+    <div class="grid g3" style="margin-top:26px">
+      <div class="stat"><div class="num">25%</div><div class="lbl">מהר יותר בביצוע משימות</div></div>
+      <div class="stat"><div class="num">40%</div><div class="lbl">איכות גבוהה יותר בתוצרים</div></div>
+      <div class="stat"><div class="num teal">12%</div><div class="lbl">משימות נוספות שהושלמו</div></div>
+    </div>
+    <p class="lead" style="margin-top:24px">זה אחד המחקרים החזקים שיש, כי הוא לא נשען על תחושות אלא על ניסוי מבוקר. הוא גם פורסם בכתב עת אקדמי שפיט בתחילת 2026.</p>
+    <p class="src">מקור: Dell'Acqua et al., Navigating the Jagged Technological Frontier, 2023</p>
+  </div>
+</section>
+
+<!-- ===== 23 BCG WHO ===== -->
+<section class="slide" data-module="שעה 2 · סיפורים אמיתיים" data-title="מחקר BCG - מי הרוויח הכי הרבה">
+  <div class="wrap">
+    <span class="eyebrow">🎓 מקרה 3 · התובנה המפתיעה</span>
+    <h2 class="title">דווקא החלשים זינקו הכי גבוה</h2>
+    <p class="lead">הממצא שהפתיע את כולם. העובדים שהיו בתחתית הדירוג לפני המחקר, הם אלה שקיבלו את הקפיצה הגדולה ביותר כשנתנו להם GPT, בערך 43 אחוז שיפור. הפער בין החזקים לחלשים הצטמצם.</p>
+    <div class="split" style="margin-top:20px">
+      <div class="card"><span class="ico">🟢</span><h3 style="color:var(--teal-deep)">בתוך הגבול</h3><p style="font-size:16px">במשימות שבטווח היכולת של GPT, כולם השתפרו, והחלשים הכי הרבה. כאן AI הוא מאיץ אדיר.</p></div>
+      <div class="card" style="border-color:var(--coral)"><span class="ico">🔴</span><h3 style="color:var(--coral-deep)">מחוץ לגבול</h3><p style="font-size:16px">במשימה שדרשה שיקול דעת מחוץ ליכולת שלו, מי שסמך על GPT היה כ-19 אחוז פחות מדויק. הביטחון של הכלי הטעה.</p></div>
+    </div>
+    <p class="note">המסר כפול. AI מרים את כל הצוות, אבל רק אם יודעים מתי לא להאמין לו. בדיוק הגבול המשונן מהשעה הקודמת.</p>
+  </div>
+</section>
+
+<!-- ===== 24 FORTUNE 500 ===== -->
+<section class="slide" data-module="שעה 2 · סיפורים אמיתיים" data-title="מוקד שירות Fortune 500">
+  <div class="wrap">
+    <span class="eyebrow">☎️ מקרה 4 · מוקד שירות ענק</span>
+    <h2 class="title">5,172 נציגים, ניסוי אחד</h2>
+    <p class="lead">חוקרים בדקו עוזר AI אצל יותר מחמשת אלפים נציגי שירות בחברת ענק. הנציגים שקיבלו עוזר שמציע להם תשובות בזמן אמת טיפלו ב-14 אחוז יותר פניות בשעה.</p>
+    <div class="grid g2" style="margin-top:24px">
+      <div class="stat"><div class="num teal">14%</div><div class="lbl">יותר פניות בשעה, בממוצע על כל הנציגים</div></div>
+      <div class="stat"><div class="num">34%</div><div class="lbl">שיפור אצל הנציגים החדשים והפחות מנוסים</div></div>
+    </div>
+    <p class="lead" style="margin-top:24px">אותו דפוס שוב. הנציג החדש, שעוד לא צבר ניסיון של שנים, קיבל בעצם מנטור צמוד שלוחש לו מה לענות. הוא הגיע לרמה של ותיק הרבה יותר מהר.</p>
+    <p class="src">מקור: Brynjolfsson, Li ו-Raymond, ניסוי שדה בחברת Fortune 500, 2023</p>
+  </div>
+</section>
+
+<!-- ===== 25 COMMON PATTERN ===== -->
+<section class="slide dark" data-module="שעה 2 · סיפורים אמיתיים" data-title="מה משותף לכל הסיפורים">
+  <div class="wrap">
+    <span class="eyebrow">✦ הקו המחבר</span>
+    <h2 class="title">אותו דפוס בכל ארבעת המקרים</h2>
+    <ul class="checklist" style="margin-top:18px">
+      <li><span class="mk">1</span><div><b>AI לוקח את הנפח החוזר.</b> הפניות הפשוטות, הסיכומים, החיפושים. הדברים שגוזלים זמן ולא דורשים שיקול דעת.</div></li>
+      <li><span class="mk">2</span><div><b>בני אדם עולים שלב.</b> הזמן שהתפנה הולך למקום שבו אדם באמת נחוץ. שיחה, החלטה, יחסים.</div></li>
+      <li><span class="mk">3</span><div><b>החלשים נהנים הכי הרבה.</b> מי שהתחיל נמוך קיבל את הקפיצה הגדולה. זה כלי שמרים את כל הצוות.</div></li>
+      <li><span class="mk">4</span><div><b>בלי בקרה, זה נשבר.</b> Klarna למדה את זה בדרך הקשה. תמיד צריך אדם בנקודות הרגישות.</div></li>
+    </ul>
+    <p class="lead" style="margin-top:22px">אם תזכרו משפט אחד מהשעה הזאת, שיהיה זה. <b style="color:var(--sun)">AI לא מחליף אנשים, הוא מחליף את החלקים המשעממים בעבודה שלהם.</b></p>
+  </div>
+</section>
+
+<!-- ===== 26 EXERCISE 2 ===== -->
+<section class="slide" data-module="שעה 2 · סיפורים אמיתיים" data-title="תרגיל 2 - הזדמנות בארגון שלך">
+  <div class="wrap">
+    <span class="eyebrow">✦ תרגול שני</span>
+    <h2 class="title">איפה הנפח החוזר שלכם?</h2>
+    <div class="ex">
+      <div class="ex-badge">🎯 תרגיל 2</div>
+      <h3>מצאו את ה-Klarna הקטן שלכם</h3>
+      <p class="task">חשבו על משימה אחת בעבודה שלכם שחוזרת על עצמה הרבה פעמים, גוזלת זמן, ולא ממש דורשת שיקול דעת עמוק. כתבו לעצמכם, מה המשימה, כמה זמן היא לוקחת בשבוע, ומה הייתם עושים עם הזמן הזה אם הוא היה מתפנה.</p>
+      <div class="hint">רמז, חשבו על דברים כמו מענה לאותן שאלות חוזרות, סיכום מסמכים, הזנת נתונים, ניסוח מיילים דומים.</div>
+      <button class="reveal-btn"><span class="ar">▾</span><span class="lbl">גלה דוגמה לפתרון</span></button>
+      <div class="solution"><div class="inner"><div class="sol-card">
+        <div class="st">✓ דוגמה לתשובה טובה</div>
+        <p><b>המשימה.</b> בכל שבוע אני עונה על בערך 30 מיילים של לקוחות ששואלים אותן שאלות, מה שעות הפעילות, איך מחזירים מוצר, מתי מגיעה ההזמנה.</p>
+        <p><b>הזמן.</b> בערך שלוש שעות בשבוע, מפוזרות, ששוברות לי את הריכוז.</p>
+        <p><b>מה הייתי עושה עם הזמן.</b> מתקשרת ללקוחות הגדולים שלא דיברתי איתם מזמן, משהו שתמיד נדחה.</p>
+        <p>זה בדיוק מקרה לעוזר. אפשר לבנות לו תבנית עם התשובות הקבועות, והוא ינסח מענה אישי תוך שניות לכל פנייה. אתם רק עוברים ומאשרים. שימו לב שהגדרתם גם את הרווח האנושי, יותר זמן ללקוחות, בדיוק כמו בסיפורים הגדולים.</p>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 27 MODULE 3 DIVIDER ===== -->
+<section class="slide dark" data-module="שעה 3 · אצלי בעבודה" data-title="שעה 3 - פתיחת מודול">
+  <div class="wrap">
+    <div class="mod-num">3</div>
+    <div class="mod-name">איך זה נוגע לעבודה שלי</div>
+    <div class="mod-time">⏱ כ-60 דקות</div>
+    <div class="mod-list">
+      <div><span class="d"></span> שבעה שימושים מנצחים לכל ארגון</div>
+      <div><span class="d"></span> אמנות כתיבת ההוראות, מה שמפריד בין תשובה רגילה למצוינת</div>
+      <div><span class="d"></span> תרגול כתיבת פרומפט על משימה אמיתית שלכם</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 28 WHERE TO START ===== -->
+<section class="slide" data-module="שעה 3 · אצלי בעבודה" data-title="מאיפה מתחילים">
+  <div class="wrap">
+    <span class="eyebrow">✦ הצעד הראשון</span>
+    <h2 class="title">לא להתחיל מהכל, להתחיל ממשימה</h2>
+    <p class="lead">הטעות הנפוצה היא לפתוח את ChatGPT ולשאול "אז מה אתה יכול לעשות". זה כמו לקבל עובד חדש מבריק ולהגיד לו "תעשה משהו". התחילו הפוך, ממשימה אחת מעצבנת שאתם כבר עושים.</p>
+    <ul class="checklist" style="margin-top:20px">
+      <li><span class="mk">1</span><div>רשמו שלוש משימות שאתם עושים כל שבוע ולא אוהבים.</div></li>
+      <li><span class="mk">2</span><div>בחרו אחת שהיא בעיקר טקסט, ניסוח, סיכום או חיפוש.</div></li>
+      <li><span class="mk">3</span><div>נסו אותה עם GPT שבוע שלם, ותשוו לזמן שלקח לכם קודם.</div></li>
+    </ul>
+    <p class="note">ניצחון קטן אחד שווה יותר מעשרה רעיונות גדולים שנשארים במצגת.</p>
+  </div>
+</section>
+
+<!-- ===== 29 SEVEN USES ===== -->
+<section class="slide" data-module="שעה 3 · אצלי בעבודה" data-title="7 שימושים מנצחים">
+  <div class="wrap">
+    <span class="eyebrow">✦ ארגז הכלים</span>
+    <h2 class="title">שבעה שימושים שמתאימים כמעט לכל תפקיד</h2>
+    <div class="grid g4">
+      <div class="card"><span class="ico">✍️</span><h3>כתיבה</h3><p>מיילים, מודעות, פוסטים, תיאורי מוצר.</p></div>
+      <div class="card"><span class="ico">📄</span><h3>סיכום</h3><p>מסמכים ארוכים, תמלולים, שרשורי מייל.</p></div>
+      <div class="card"><span class="ico">🌍</span><h3>תרגום</h3><p>בין שפות ובין טונים, רשמי או קליל.</p></div>
+      <div class="card"><span class="ico">💡</span><h3>רעיונות</h3><p>קמפיינים, כותרות, זוויות, שמות.</p></div>
+      <div class="card"><span class="ico">🔎</span><h3>מחקר ראשוני</h3><p>נקודת פתיחה לנושא חדש, רשימת שאלות.</p></div>
+      <div class="card"><span class="ico">📊</span><h3>נתונים</h3><p>הסבר טבלה, נוסחאות לאקסל, ניתוח מגמה.</p></div>
+      <div class="card"><span class="ico">🤝</span><h3>הכנה</h3><p>תסריט לשיחה, שאלות לפגישה, תרחישים.</p></div>
+      <div class="card" style="background:var(--ink);color:#fff;border-color:var(--ink)"><span class="ico">➕</span><h3 style="color:#fff">ועוד הרבה</h3><p style="color:rgba(255,255,255,0.75)">בכל תפקיד יש עוד. נחפש את שלכם בתרגיל.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 30 USE WRITING ===== -->
+<section class="slide" data-module="שעה 3 · אצלי בעבודה" data-title="דוגמה - כתיבה וניסוח">
+  <div class="wrap">
+    <span class="eyebrow">✍️ שימוש בפועל</span>
+    <h2 class="title">מבקשה אנושית לטיוטה מוכנה</h2>
+    <div class="bubble" style="max-width:780px">
+      <div class="who">👤 אתם</div>
+      תכתוב לי מייל ללקוח ששילם באיחור של חודש. שיהיה תקיף אבל מנומס, שיזכיר שאנחנו מעריכים את שיתוף הפעולה, ושיבקש תשלום עד סוף השבוע. עד 90 מילה.
+    </div>
+    <div class="bubble gpt" style="max-width:780px;margin-top:14px">
+      <div class="who">🤖 GPT</div>
+      מנסח טיוטה תוך שתי שניות, בטון הנכון ובאורך שביקשתם. אתם עוברים, מתקנים שם או משפט, ושולחים. במקום עשר דקות של ניסוח והתלבטות, חצי דקה של עריכה.
+    </div>
+    <p class="note">הסוד פה הוא שנתתם הוראות מדויקות. טון, תוכן, אורך. ככה מקבלים תוצאה טובה כבר בפעם הראשונה.</p>
+  </div>
+</section>
+
+<!-- ===== 31 USE SUMMARY ===== -->
+<section class="slide" data-module="שעה 3 · אצלי בעבודה" data-title="דוגמה - סיכום וזיקוק">
+  <div class="wrap">
+    <span class="eyebrow">📄 שימוש בפועל</span>
+    <h2 class="title">לקחת המון, להחזיר את העיקר</h2>
+    <p class="lead">זה אולי השימוש שמחזיר הכי הרבה זמן. מדביקים טקסט ארוך, ומבקשים בדיוק את הצורה שצריך.</p>
+    <div class="prompt-box"><span class="pl">דוגמה לבקשה</span>הנה תמלול של ישיבת צוות באורך שעה. סכם לי אותו לשלוש החלטות עיקריות, רשימת משימות עם שם אחראי לכל אחת, ושאלה פתוחה אחת שנשארה בלי תשובה.</div>
+    <p class="lead" style="margin-top:18px">במקום לקרוא עשרה עמודים, אתם מקבלים את השלד. אותו רעיון עובד על חוזה, על מאמר, על דוח רבעוני, או על שרשור מייל מתפתל שנכנסתם אליו באמצע.</p>
+  </div>
+</section>
+
+<!-- ===== 32 USE SERVICE ===== -->
+<section class="slide" data-module="שעה 3 · אצלי בעבודה" data-title="דוגמה - שירות ומענה">
+  <div class="wrap">
+    <span class="eyebrow">🤝 שימוש בפועל</span>
+    <h2 class="title">תשובות מהירות, בקול אחיד</h2>
+    <p class="lead">לא חייבים לבנות בוט ענק כמו Klarna כדי ליהנות מזה. גם עוזר אישי קטן עוזר.</p>
+    <ul class="checklist" style="margin-top:16px">
+      <li><span class="mk">✓</span><div>מדביקים פנייה של לקוח, ומבקשים שלוש גרסאות מענה בטונים שונים.</div></li>
+      <li><span class="mk">✓</span><div>בונים תבנית של שאלות נפוצות, וה-GPT מתאים אותה לכל פנייה ספציפית.</div></li>
+      <li><span class="mk">✓</span><div>מבקשים לנסח מחדש מענה כועס ללקוח, בצורה רגועה ומקצועית, לפני ששולחים.</div></li>
+    </ul>
+    <p class="note">זכרו את הלקח של Klarna. כשהפנייה רגישה או מורכבת, בן אדם נכנס. ה-GPT נותן לכם נקודת פתיחה, לא מילה אחרונה.</p>
+  </div>
+</section>
+
+<!-- ===== 33 USE DATA ===== -->
+<section class="slide" data-module="שעה 3 · אצלי בעבודה" data-title="דוגמה - נתונים ואקסל">
+  <div class="wrap">
+    <span class="eyebrow">📊 שימוש בפועל</span>
+    <h2 class="title">העוזר שמסביר לכם את האקסל</h2>
+    <p class="lead">פה צריך זהירות, כי GPT לא טוב בחשבון מדויק. אבל הוא מצוין בלהסביר ולכתוב נוסחאות שתריצו בעצמכם.</p>
+    <div class="bubble" style="max-width:780px">
+      <div class="who">👤 אתם</div>
+      איזו נוסחה באקסל תסכם לי את כל המכירות מטור B רק אם בטור A כתוב "תל אביב"?
+    </div>
+    <div class="bubble gpt" style="max-width:780px;margin-top:14px">
+      <div class="who">🤖 GPT</div>
+      <span>נותן לכם את הנוסחה <code style="background:rgba(255,255,255,0.15);color:#fff">SUMIF</code> המדויקת, מסביר כל חלק בה, ואתם מריצים אותה באקסל שלכם. החישוב נעשה באקסל, לא ב-GPT, אז התוצאה אמינה.</span>
+    </div>
+    <p class="note">הכלל, תנו ל-GPT לכתוב את הנוסחה ולמכונה לחשב. ככה נהנים משניהם.</p>
+  </div>
+</section>
+
+<!-- ===== 34 EXERCISE 3 ===== -->
+<section class="slide" data-module="שעה 3 · אצלי בעבודה" data-title="תרגיל 3 - כתיבת פרומפט">
+  <div class="wrap">
+    <span class="eyebrow">✦ תרגול שלישי</span>
+    <h2 class="title">כתבו פרומפט למשימה שלכם</h2>
+    <div class="ex">
+      <div class="ex-badge">🎯 תרגיל 3</div>
+      <h3>קחו את המשימה מתרגיל 2 ובקשו ממנה בקשה</h3>
+      <p class="task">זוכרים את המשימה החוזרת שמצאתם קודם? עכשיו נסחו אותה כבקשה ל-GPT. נסו לכלול ארבעה דברים, מה התפקיד שלו, מה ההקשר, מה בדיוק אתם רוצים שיעשה, ובאיזה פורמט.</p>
+      <div class="hint">רמז, ככל שתהיו ספציפיים יותר, התשובה תהיה קולעת יותר. "תכתוב לי משהו על המוצר" יביא תשובה כללית. בקשה מדויקת תביא טיוטה כמעט מוכנה.</div>
+      <button class="reveal-btn"><span class="ar">▾</span><span class="lbl">גלה דוגמה לפרומפט מצוין</span></button>
+      <div class="solution"><div class="inner"><div class="sol-card">
+        <div class="st">✓ דוגמה לפרומפט בנוי היטב</div>
+        <div class="prompt-box"><span class="pl">הפרומפט</span>אתה כותב שירותי לקוחות מנוסה בחברה שמוכרת רהיטים. לקוח שלח מייל מתוסכל כי הספה שהזמין הגיעה עם פגם. אני מצרף את המייל שלו למטה. נסח לי טיוטת תשובה אמפתית, שמתנצלת בכנות, מציעה שתי אפשרויות, החלפה או החזר, ומבקשת ממנו לבחור. אורך עד 120 מילה, בעברית, בטון חם אבל מקצועי.</div>
+        <p>שימו לב לארבעת הרכיבים. <b>תפקיד</b>, כותב שירות מנוסה. <b>הקשר</b>, חברת רהיטים ולקוח עם ספה פגומה. <b>משימה</b>, טיוטת תשובה עם שתי אפשרויות. <b>פורמט</b>, עד 120 מילה, עברית, טון מוגדר.</p>
+        <p>בקשה כזאת תחזיר תשובה שתצטרכו לערוך אותה רק קצת. זאת ההשקעה הקטנה שמחזירה את הזמן הגדול.</p>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 35 PROMPT RULES ===== -->
+<section class="slide dark" data-module="שעה 3 · אצלי בעבודה" data-title="5 כללי זהב לפרומפט">
+  <div class="wrap">
+    <span class="eyebrow">✦ אמנות הפרומפט</span>
+    <h2 class="title">חמישה כללי זהב</h2>
+    <ul class="checklist" style="margin-top:18px">
+      <li><span class="mk">1</span><div><b>תן לו תפקיד.</b> "אתה מומחה שיווק" ממקד את התשובה הרבה יותר מבקשה יבשה.</div></li>
+      <li><span class="mk">2</span><div><b>תן הקשר.</b> מי הקהל, מה המטרה, מה המוצר. הוא לא מכיר את העסק שלכם עד שתספרו.</div></li>
+      <li><span class="mk">3</span><div><b>בקש פורמט.</b> טבלה, חמש נקודות, עד 100 מילה. תגידו איך אתם רוצים לקבל.</div></li>
+      <li><span class="mk">4</span><div><b>תן דוגמה.</b> אם יש לכם מייל מוצלח קודם, הדביקו אותו ובקשו משהו באותו סגנון.</div></li>
+      <li><span class="mk">5</span><div><b>תתקנו תוך כדי.</b> התשובה לא מושלמת? אל תתחילו מחדש. כתבו "קצר יותר" או "פחות רשמי" והוא יתקן.</div></li>
+    </ul>
+    <p class="lead" style="margin-top:20px">תזכורת קלה לזכירה. <b style="color:var(--sun)">תפקיד, הקשר, משימה, פורמט, ושיחה.</b> מי שמחזיק את החמישה האלה, כבר ברבע העליון של המשתמשים.</p>
+  </div>
+</section>
+
+<!-- ===== 36 BEFORE AFTER PROMPT ===== -->
+<section class="slide" data-module="שעה 3 · אצלי בעבודה" data-title="לפני ואחרי - פרומפט">
+  <div class="wrap">
+    <span class="eyebrow">✦ אותה משימה, שתי תוצאות</span>
+    <h2 class="title">פרומפט גרוע מול פרומפט מצוין</h2>
+    <div class="split">
+      <div class="card" style="border-color:var(--coral)">
+        <h3 style="color:var(--coral-deep)">🔴 הגרסה הגרועה</h3>
+        <div class="prompt-box" style="background:#2a1e1c">תכתוב פוסט על המשרד שלנו</div>
+        <p style="font-size:15px;margin-top:10px">מה יחזור, פוסט כללי וחלול, שמתאים לכל משרד בעולם. תצטרכו לכתוב הכל מחדש.</p>
+      </div>
+      <div class="card" style="border-color:var(--teal)">
+        <h3 style="color:var(--teal-deep)">🟢 הגרסה המצוינת</h3>
+        <div class="prompt-box">אתה מנהל מדיה. כתוב פוסט לפייסבוק למשרד עורכי דין שמתמחה בדיני משפחה בתל אביב. הטון אמפתי ומרגיע, הקהל הוא אנשים בתהליך גירושין. עד 80 מילה, עם קריאה לפעולה לקביעת פגישת ייעוץ.</div>
+        <p style="font-size:15px;margin-top:10px">מה יחזור, טיוטה ממוקדת וכמעט מוכנה לפרסום.</p>
+      </div>
+    </div>
+    <p class="note">אותו כלי בדיוק. ההבדל היחיד הוא כמה מחשבה השקעתם בבקשה.</p>
+  </div>
+</section>
+
+<!-- ===== 37 EXERCISE 4 ===== -->
+<section class="slide" data-module="שעה 3 · אצלי בעבודה" data-title="תרגיל 4 - שיפור פרומפט">
+  <div class="wrap">
+    <span class="eyebrow">✦ תרגול רביעי</span>
+    <h2 class="title">תקנו את הפרומפט הגרוע</h2>
+    <div class="ex">
+      <div class="ex-badge">🎯 תרגיל 4</div>
+      <h3>הפכו בקשה עצלה לבקשה מנצחת</h3>
+      <p class="task">לפניכם פרומפט חלש. שכתבו אותו לבד לפי חמשת כללי הזהב, לפני שתסתכלו בפתרון.<br><br>
+      <span style="background:#2a1e1c;color:#E8F0EF;padding:8px 12px;border-radius:8px;display:inline-block;margin-top:6px">"תכין לי מצגת על מכירות"</span></p>
+      <div class="hint">רמז, מי הקהל של המצגת? כמה שקפים? איזה נתונים יש לכם? מה המטרה, לדווח או לשכנע?</div>
+      <button class="reveal-btn"><span class="ar">▾</span><span class="lbl">גלה את הפתרון</span></button>
+      <div class="solution"><div class="inner"><div class="sol-card">
+        <div class="st">✓ פרומפט משופר</div>
+        <div class="prompt-box"><span class="pl">הגרסה החזקה</span>אתה אנליסט מכירות. אני צריך מבנה למצגת בת 8 שקפים שאציג להנהלה ביום שני. המטרה היא לשכנע להגדיל תקציב שיווק. הנתונים שיש לי, מכירות עלו 18 אחוז ברבעון אבל עלות גיוס לקוח עלתה גם. בנה לי כותרת לכל שקף ושתי נקודות מפתח לכל אחד. שמור על טון ענייני ומבוסס נתונים.</div>
+        <p>מה שהשתפר, הוספנו תפקיד, קהל ההנהלה, מטרה ברורה של שכנוע, הנתונים האמיתיים, ופורמט מדויק של 8 שקפים עם כותרת ושתי נקודות. עכשיו ה-GPT יודע בדיוק לאן לכוון.</p>
+        <p>ולא לשכוח, גם אחרי שהוא מחזיר, אתם בשיחה. "תוסיף שקף סיכום" או "תחדד את שקף 3" ימשיכו לשפר בלי להתחיל מאפס.</p>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 38 MODULE 4 DIVIDER ===== -->
+<section class="slide dark" data-module="שעה 4 · סדנה וסיכום" data-title="שעה 4 - פתיחת מודול">
+  <div class="wrap">
+    <div class="mod-num">4</div>
+    <div class="mod-name">סדנה, בטיחות וצידה לדרך</div>
+    <div class="mod-time">⏱ כ-60 דקות</div>
+    <div class="mod-list">
+      <div><span class="d"></span> מה אסור בתכלית להכניס ל-GPT</div>
+      <div><span class="d"></span> סימולציה ארגונית ותרגיל קליל לסיום</div>
+      <div><span class="d"></span> תוכנית 30 הימים הראשונים שלכם</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 39 SECURITY ===== -->
+<section class="slide" data-module="שעה 4 · סדנה וסיכום" data-title="אבטחה ופרטיות">
+  <div class="wrap">
+    <span class="eyebrow">🔒 לפני שמדביקים</span>
+    <h2 class="title">מה אסור להכניס ל-GPT</h2>
+    <p class="lead">כלל אצבע פשוט. אל תכתבו לעוזר ציבורי שום דבר שלא הייתם שמים על לוח מודעות במסדרון. במהדורות ארגוניות יש הגנות מיוחדות, אבל עד שווידאתם, התנהגו כאילו זה פתוח.</p>
+    <ul class="checklist warn" style="margin-top:18px">
+      <li><span class="mk">✕</span><div>פרטים מזהים של לקוחות, תעודות זהות, מספרי כרטיס אשראי, כתובות.</div></li>
+      <li><span class="mk">✕</span><div>סודות עסקיים, חוזים חתומים, נתונים פיננסיים פנימיים.</div></li>
+      <li><span class="mk">✕</span><div>סיסמאות, מפתחות גישה, או כל פרט שמאפשר כניסה למערכת.</div></li>
+      <li><span class="mk">✕</span><div>מידע רפואי או אישי רגיש של עובדים או לקוחות.</div></li>
+    </ul>
+    <p class="note">טיפ מעשי, אם אתם חייבים לעבוד על מסמך רגיש, החליפו שמות ומספרים אמיתיים בכלליים לפני שתדביקו. "הלקוח X" במקום השם.</p>
+  </div>
+</section>
+
+<!-- ===== 40 HALLUCINATIONS ===== -->
+<section class="slide" data-module="שעה 4 · סדנה וסיכום" data-title="הזיות ואיך מאמתים">
+  <div class="wrap">
+    <span class="eyebrow">⚠️ אל תיפלו בפח</span>
+    <h2 class="title">כשהוא משקר לכם בחיוך</h2>
+    <p class="lead">ראינו שהזיה היא מידע שנשמע אמין אבל לא נכון. הסכנה היא שהוא נשמע בדיוק כמו האמת. אז איך מגנים על עצמכם?</p>
+    <ul class="checklist" style="margin-top:18px">
+      <li><span class="mk">✓</span><div>כל עובדה, מספר, תאריך או ציטוט שיוצא בשם הארגון, תאמתו במקור אמיתי.</div></li>
+      <li><span class="mk">✓</span><div>בקשו ממנו מקורות, ואז בדקו שהמקורות באמת קיימים ואומרים את מה שהוא טען.</div></li>
+      <li><span class="mk">✓</span><div>במשימות חשובות, שאלו את אותה שאלה פעמיים בניסוח שונה, ותראו אם התשובה יציבה.</div></li>
+      <li><span class="mk">✓</span><div>זכרו את הכלל, הוא עוזר לניסוח ולחשיבה, לא מקור אמת על המציאות.</div></li>
+    </ul>
+    <p class="note">הזיה אחת שיוצאת ללקוח עולה יותר מכל הזמן שחסכתם. דקה של בדיקה מצילה מבוכה גדולה.</p>
+  </div>
+</section>
+
+<!-- ===== 41 WHEN NOT ===== -->
+<section class="slide dark" data-module="שעה 4 · סדנה וסיכום" data-title="מתי לא להשתמש ב-AI">
+  <div class="wrap">
+    <span class="eyebrow">✦ הבגרות האמיתית</span>
+    <h2 class="title">מתי פשוט לא להפעיל אותו</h2>
+    <p class="lead">להבין מתי לא להשתמש ב-AI זה בדיוק מה שהפך את היועצים החזקים במחקר ל-חזקים. הנה הרגעים לעצור.</p>
+    <div class="grid g2" style="margin-top:22px">
+      <div class="card"><span class="ico">⚖️</span><h3>החלטות עם אחריות</h3><p>פיטורים, סוגיות משפטיות, החלטות בריאות. אדם מחליט, נקודה.</p></div>
+      <div class="card"><span class="ico">❤️</span><h3>רגעים רגשיים</h3><p>שיחה רגישה עם עובד או לקוח כואב. בני אדם רוצים בני אדם.</p></div>
+      <div class="card"><span class="ico">🔐</span><h3>מידע סודי</h3><p>אם אסור שזה יצא החוצה, אל תדביקו לכלי ציבורי.</p></div>
+      <div class="card"><span class="ico">🧮</span><h3>דיוק מספרי קריטי</h3><p>חישוב שטעות בו עולה ביוקר. תנו למחשבון או לאקסל.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 42 EXERCISE 5 BIG ===== -->
+<section class="slide" data-module="שעה 4 · סדנה וסיכום" data-title="תרגיל 5 - סימולציה ארגונית">
+  <div class="wrap">
+    <span class="eyebrow">✦ תרגול חמישי · הגדול</span>
+    <h2 class="title">סימולציה, יום שני בבוקר</h2>
+    <div class="ex">
+      <div class="ex-badge">🎯 תרגיל 5</div>
+      <h3>אתם מנהלים, איך תחלקו את העבודה?</h3>
+      <p class="task">הגעתם בבוקר לארבע משימות על השולחן. החליטו לכל אחת, האם לתת אותה ל-GPT באופן מלא, לתת לו טיוטה ולערוך, או להשאיר אנושי לגמרי.<br><br>
+      א. לסכם 40 משובי לקוחות מהשבוע לדוח קצר.<br>
+      ב. להחליט אם לאשר העלאת שכר לעובד מסוים.<br>
+      ג. לנסח 5 כותרות לקמפיין החדש.<br>
+      ד. לענות ללקוח זועם שמאיים לעבור למתחרה.</p>
+      <button class="reveal-btn"><span class="ar">▾</span><span class="lbl">גלה את הפתרון</span></button>
+      <div class="solution"><div class="inner"><div class="sol-card">
+        <div class="st">✓ החלוקה החכמה</div>
+        <p><b>א, סיכום משובים. תנו ל-GPT כמעט במלואו.</b> זיקוק של טקסט הוא בדיוק החוזקה שלו. הדביקו את המשובים, בקשו דוח עם מגמות עיקריות ושלוש המלצות, ועברו לאמת שלא המציא מגמה.</p>
+        <p><b>ב, אישור שכר. אנושי לגמרי.</b> החלטה עם אחריות, הקשר ארגוני ורגישות. GPT יכול לכל היותר לעזור לכם לנסח את השיחה אחרי שהחלטתם, לא להחליט.</p>
+        <p><b>ג, כותרות לקמפיין. תנו טיוטה וערכו.</b> תנו לו ליצור 15 רעיונות, ואז אתם בוחרים את החמש הכי טובות ומלטשים. הוא שובר את הדף הלבן, אתם מביאים את הטעם.</p>
+        <p><b>ד, לקוח זועם. טיוטה, אבל ביד זהירה.</b> בקשו ממנו לנסח מענה רגוע ואמפתי, אבל זה בדיוק המקרה שבו אתם קוראים, מתאימים אישית, ושוקלים אם שיחת טלפון עדיפה על מייל. הלקח של Klarna חי וקיים.</p>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 43 EXERCISE 6 FUN ===== -->
+<section class="slide" data-module="שעה 4 · סדנה וסיכום" data-title="תרגיל 6 - הקליל">
+  <div class="wrap">
+    <span class="eyebrow">✦ תרגול שישי · בכיף</span>
+    <h2 class="title">תרגיל הקפה</h2>
+    <div class="ex">
+      <div class="ex-badge">😄 תרגיל 6</div>
+      <h3>תנו ל-GPT לפתור את הוויכוח הכי גדול במשרד</h3>
+      <p class="task">כל משרד מתווכח על משהו. מי שוטף את הכוסות, מי הביא דונאטס אחרון, או למה מכונת הקפה תמיד ריקה. נסחו ל-GPT בקשה שתפיק "תקנון מצחיק ורשמי" שיפתור את הוויכוח הזה אצלכם, בטון של מסמך משפטי כבד אבל על נושא קטן.</p>
+      <div class="hint">רמז, תנו לו תפקיד של עורך דין רציני, והקשר של נושא מצחיק. הניגוד הזה הוא שמייצר את ההומור.</div>
+      <button class="reveal-btn"><span class="ar">▾</span><span class="lbl">גלה דוגמה</span></button>
+      <div class="solution"><div class="inner"><div class="sol-card">
+        <div class="st">✓ דוגמה לפרומפט</div>
+        <div class="prompt-box"><span class="pl">הפרומפט</span>אתה עורך דין קפדן שכותב חוזים. נסח תקנון רשמי ומצחיק בן 5 סעיפים, בשפה משפטית כבדה, שמסדיר אחת ולתמיד מי אחראי למלא את מכונת הקפה במשרד. תוסיף סעיף עונשין הומוristי למי שמשאיר מכונה ריקה.</div>
+        <p>למה זה תרגיל אמיתי ולא רק כיף? כי הוא מלמד את הדבר החשוב ביותר. <b>תפקיד והקשר</b> הם מה שמייצר תוצאה מעניינת. אם הבנתם איך לגרום לו לכתוב תקנון קפה מצחיק, אתם כבר יודעים איך לגרום לו לכתוב מייל מכירה מצוין. אותו עיקרון בדיוק.</p>
+        <p>נסו את זה אחרי הסדנה. תצחקו, ותלמדו.</p>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 44 TOOLKIT ===== -->
+<section class="slide dark" data-module="שעה 4 · סדנה וסיכום" data-title="ערכת כלים יומית">
+  <div class="wrap">
+    <span class="eyebrow">🧰 צידה לדרך</span>
+    <h2 class="title">צ'קליסט לעבודה יומית עם AI</h2>
+    <ul class="checklist" style="margin-top:18px">
+      <li><span class="mk">✓</span><div>תנו תפקיד והקשר. אל תפתחו בבקשה יבשה.</div></li>
+      <li><span class="mk">✓</span><div>בקשו פורמט מדויק, כמה, באיזה אורך, באיזה טון.</div></li>
+      <li><span class="mk">✓</span><div>אל תתחילו מחדש, נהלו שיחה ותקנו תוך כדי.</div></li>
+      <li><span class="mk">✓</span><div>אמתו כל עובדה ומספר לפני שזה יוצא החוצה.</div></li>
+      <li><span class="mk">✓</span><div>אל תדביקו מידע רגיש לכלי ציבורי.</div></li>
+      <li><span class="mk">✓</span><div>במקרים רגישים או חשובים, אדם מחליט.</div></li>
+    </ul>
+    <p class="lead" style="margin-top:20px">צלמו את השקף הזה בטלפון. זאת כל הסדנה בשש שורות.</p>
+  </div>
+</section>
+
+<!-- ===== 45 30 DAY PLAN ===== -->
+<section class="slide" data-module="שעה 4 · סדנה וסיכום" data-title="תוכנית 30 הימים">
+  <div class="wrap">
+    <span class="eyebrow">✦ מכאן ממשיכים</span>
+    <h2 class="title">תוכנית 30 הימים הראשונים שלכם</h2>
+    <div class="grid g3">
+      <div class="card"><span class="ico">1️⃣</span><h3>שבוע 1, להכיר</h3><p>בחרו משימה חוזרת אחת. נסו אותה כל יום עם GPT. בלי לחץ, רק להתרגל לדבר איתו.</p></div>
+      <div class="card"><span class="ico">2️⃣</span><h3>שבוע 2 ו-3, להעמיק</h3><p>הוסיפו עוד שתי משימות. תרגלו את חמשת כללי הזהב. שימו לב כמה זמן אתם חוסכים.</p></div>
+      <div class="card"><span class="ico">3️⃣</span><h3>שבוע 4, לשתף</h3><p>הראו לעמית אחד מה גיליתם. כשמלמדים מישהו, מבינים פי שניים, ומתחילים גל קטן בארגון.</p></div>
+    </div>
+    <p class="note">היעד אינו להפוך למומחה תוך חודש. היעד הוא משימה אחת שכבר עושים אחרת, ולא חוזרים אחורה.</p>
+  </div>
+</section>
+
+<!-- ===== 46 FAQ ===== -->
+<section class="slide" data-module="שעה 4 · סדנה וסיכום" data-title="שאלות נפוצות">
+  <div class="wrap">
+    <span class="eyebrow">✦ מה ששואלים אותי הכי הרבה</span>
+    <h2 class="title">שאלות נפוצות</h2>
+    <div class="faq">
+      <details><summary>ה-AI יחליף את המשרה שלי?</summary><div class="ans">בכל ארבעת המקרים שראינו, AI לקח משימות, לא משרות. מי שלמד לעבוד איתו הפך לבעל ערך גבוה יותר. השאלה הנכונה היא לא אם הוא יחליף אתכם, אלא אם תהיו האדם שיודע לעבוד איתו.</div></details>
+      <details><summary>צריך לדעת לתכנת כדי להשתמש בזה?</summary><div class="ans">בכלל לא. מדברים איתו בעברית או באנגלית, כמו עם בן אדם. כל הסדנה הזאת לא דרשה שורת קוד אחת.</div></details>
+      <details><summary>איך אני יודע שהתשובה נכונה?</summary><div class="ans">אתם לא יודעים אוטומטית, וזה בדיוק העניין. סמכו עליו לניסוח ולרעיונות, ותמיד אמתו עובדות ומספרים במקור אמין לפני שהם יוצאים החוצה.</div></details>
+      <details><summary>הגרסה החינמית מספיקה?</summary><div class="ans">לרוב המשימות היומיומיות, כן. הגרסאות המתקדמות מדויקות יותר ומתאימות למשימות מורכבות, אבל מומלץ להתחיל מהחינמית ולשדרג רק כשמרגישים שצריך.</div></details>
+      <details><summary>מה ההבדל בין GPT לעוזרים אחרים?</summary><div class="ans">הרעיון דומה בכולם, מודל שפה גדול שמנהל שיחה. ChatGPT היה הראשון שהתפוצץ, אבל הכללים שלמדתם פה, תפקיד, הקשר, פורמט ובקרה, עובדים כמעט בכל כלי דומה.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 47 SUMMARY ===== -->
+<section class="slide dark" data-module="שעה 4 · סדנה וסיכום" data-title="סיכום">
+  <div class="wrap">
+    <span class="eyebrow">✦ מה לקחנו היום</span>
+    <h2 class="title">שלוש שורות לזכור</h2>
+    <ul class="checklist" style="margin-top:20px">
+      <li><span class="mk">★</span><div style="font-size:18.5px"><b>AI מחליף את החלקים המשעממים בעבודה,</b> לא את האנשים. ראינו את זה אצל Klarna, Morgan Stanley ובמחקר.</div></li>
+      <li><span class="mk">★</span><div style="font-size:18.5px"><b>הוא מבריק בניסוח וזיקוק, ומסוכן בעובדות ומספרים.</b> דעו את הגבול המשונן, ותמיד אמתו.</div></li>
+      <li><span class="mk">★</span><div style="font-size:18.5px"><b>פרומפט טוב הוא כל ההבדל.</b> תפקיד, הקשר, משימה, פורמט, שיחה.</div></li>
+    </ul>
+    <p class="lead" style="margin-top:26px">ועכשiו השאלה היחידה שנשארה, מה המשימה הראשונה שתנסו מחר בבוקר?</p>
+  </div>
+</section>
+
+<!-- ===== 48 CLOSE ===== -->
+<section class="slide" data-module="שעה 4 · סדנה וסיכום" data-title="סיום ותודה">
+  <div class="wrap" style="text-align:center">
+    <div class="big-emoji">🚀</div>
+    <h1 class="title" style="font-size:clamp(34px,6vw,64px)">תודה, ובהצלחה</h1>
+    <p class="lead" style="margin:18px auto 0">קחו רעיון אחד מהיום, ותנסו אותו עד סוף השבוע. זה כל מה שצריך כדי להתחיל.</p>
+    <div class="kvs" style="justify-content:center;margin-top:30px">
+      <div class="kv">📌 צלמו את שקף הצ'קליסט</div>
+      <div class="kv">📌 בחרו משימה אחת</div>
+      <div class="kv">📌 שתפו עמית</div>
+    </div>
+    <p class="src" style="margin-top:30px">מקורות שהוזכרו, Klarna ו-OpenAI 2024, Morgan Stanley ו-OpenAI 2023 עד 2025, מחקר Dell'Acqua ואחרים מהרווארד ו-BCG 2023, ומחקר Brynjolfsson ואחרים 2023.</p>
+  </div>
+</section>
+</div>
+
+<div class="nav">
+  <button class="nav-btn ghost" id="prevBtn">הקודם ›</button>
+  <div class="nav-title" id="navTitle"></div>
+  <button class="nav-btn" id="nextBtn">‹ הבא</button>
+</div>
+
+<div class="menu" id="menu">
+  <div class="menu-inner">
+    <button class="icon-btn menu-close" id="menuClose" aria-label="סגור">✕</button>
+    <h2>מפת המסע</h2>
+    <div class="sub">4 שעות, 45 תחנות. לחצו על כל תחנה כדי לקפוץ אליה.</div>
+    <div id="menuList"></div>
+  </div>
+</div>
+
+<script>
+const stage=document.getElementById('stage');
+let slides=[],cur=0;
+const prog=document.getElementById('prog');
+const counter=document.getElementById('counter');
+const navTitle=document.getElementById('navTitle');
+const prevBtn=document.getElementById('prevBtn');
+const nextBtn=document.getElementById('nextBtn');
+
+function collect(){slides=Array.from(document.querySelectorAll('.slide'));}
+function show(i){
+  if(i<0||i>=slides.length)return;
+  slides[cur].classList.remove('active');
+  cur=i;
+  const s=slides[cur];
+  s.classList.add('active');
+  s.scrollTop=0;
+  prog.style.width=((cur+1)/slides.length*100)+'%';
+  counter.textContent=(cur+1)+' / '+slides.length;
+  navTitle.textContent=s.dataset.title||'';
+  prevBtn.disabled=cur===0;
+  nextBtn.disabled=cur===slides.length-1;
+  // animate bars in this slide
+  s.querySelectorAll('.bar-fill[data-w]').forEach(b=>{b.style.width='0';requestAnimationFrame(()=>{setTimeout(()=>b.style.width=b.dataset.w,80)})});
+  history.replaceState(null,'','#'+(cur+1));
+}
+function next(){show(cur+1)}
+function prev(){show(cur-1)}
+nextBtn.onclick=next;prevBtn.onclick=prev;
+
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('menu').classList.contains('open')){if(e.key==='Escape')closeMenu();return;}
+  if(['ArrowLeft','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();next();}
+  if(['ArrowRight','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();prev();}
+  if(e.key==='Home')show(0);
+  if(e.key==='End')show(slides.length-1);
+});
+
+// reveal solutions
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('.reveal-btn');
+  if(btn){
+    const sol=btn.parentElement.querySelector('.solution');
+    const open=sol.classList.toggle('show');
+    btn.querySelector('.lbl').textContent=open?'הסתר את הפתרון':'גלה את הפתרון';
+    btn.querySelector('.ar').style.transform=open?'rotate(180deg)':'none';
+  }
+  const p=e.target.closest('.poll button');
+  if(p){p.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));p.classList.add('sel');}
+});
+
+// menu
+const menu=document.getElementById('menu');
+function openMenu(){buildMenu();menu.classList.add('open');}
+function closeMenu(){menu.classList.remove('open');}
+document.getElementById('menuBtn').onclick=openMenu;
+document.getElementById('menuClose').onclick=closeMenu;
+menu.addEventListener('click',e=>{if(e.target===menu)closeMenu();});
+function buildMenu(){
+  const list=document.getElementById('menuList');list.innerHTML='';
+  let groups={};
+  slides.forEach((s,i)=>{const m=s.dataset.module||'כללי';(groups[m]=groups[m]||[]).push({i,t:s.dataset.title||('שקופית '+(i+1))});});
+  Object.keys(groups).forEach(g=>{
+    const gd=document.createElement('div');gd.className='menu-group';
+    gd.innerHTML='<div class="gt">'+g+'</div>';
+    groups[g].forEach(it=>{
+      const el=document.createElement('div');el.className='menu-item'+(it.i===cur?' cur':'');
+      el.innerHTML='<span class="n">'+(it.i+1)+'</span><span>'+it.t+'</span>';
+      el.onclick=()=>{show(it.i);closeMenu();};
+      gd.appendChild(el);
+    });
+    list.appendChild(gd);
+  });
+}
+// fullscreen
+document.getElementById('fsBtn').onclick=()=>{
+  if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}
+  else{document.exitFullscreen&&document.exitFullscreen();}
+};
+
+window.addEventListener('DOMContentLoaded',()=>{
+  collect();
+  const h=parseInt(location.hash.replace('#',''));
+  show(h&&h>=1&&h<=slides.length?h-1:0);
+});
+</script>
+
+<!-- ===== זכויות יוצרים והגנת תוכן — נוסף אוטומטית ===== -->
+<style>
+  ::selection { background: rgba(242,183,5,.45); color: #16192B; }
+  img, video { -webkit-user-drag: none; user-drag: none; }
+  #cr-badge {
+    position: fixed; inset-inline-start: 12px; bottom: 10px;
+    z-index: 2147483647; pointer-events: none;
+    font-family: 'Assistant', Arial, sans-serif;
+    font-size: 11px; line-height: 1.4; direction: rtl;
+    color: #16192B; background: rgba(255,255,255,.78);
+    border: 1px solid rgba(22,25,43,.14); border-radius: 7px;
+    padding: 4px 9px; backdrop-filter: blur(4px);
+    max-width: 78vw; opacity: .82;
+  }
+  @media print {
+    body::before {
+      content: "© 2026 וובס · כל הזכויות שמורות · webs.co.il";
+      position: fixed; inset: 0; z-index: 9999;
+      display: grid; place-items: center;
+      font-size: 46px; color: rgba(15,110,99,.14);
+      transform: rotate(-28deg); pointer-events: none;
+    }
+  }
+</style>
+
+<div id="cr-badge">© 2026 וובס · כל הזכויות שמורות</div>
+
+<script>
+(function () {
+  "use strict";
+  var NOTICE = "התוכן מוגן בזכויות יוצרים © 2026 וובס. העתקה, הפצה או שימוש מסחרי אסורים ללא אישור בכתב.";
+  var shown = false;
+  function warn() {
+    if (shown) return;
+    shown = true;
+    setTimeout(function () { shown = false; }, 2500);
+    var t = document.createElement("div");
+    t.textContent = NOTICE;
+    t.setAttribute("style",
+      "position:fixed;inset-inline:16px;top:16px;z-index:2147483647;direction:rtl;" +
+      "font-family:Assistant,Arial,sans-serif;font-size:14px;line-height:1.5;" +
+      "background:#16192B;color:#fff;padding:12px 16px;border-radius:10px;" +
+      "box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:520px;margin-inline:auto;text-align:center");
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2400);
+  }
+
+  ["contextmenu", "dragstart", "copy", "cut"].forEach(function (evt) {
+    document.addEventListener(evt, function (e) {
+      e.preventDefault();
+      if (evt === "contextmenu" || evt === "copy" || evt === "cut") warn();
+      return false;
+    }, { capture: true });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var k = (e.key || "").toLowerCase();
+    var mod = e.ctrlKey || e.metaKey;
+    if (k === "f12") { e.preventDefault(); warn(); return false; }
+    if (mod && e.shiftKey && ["i", "j", "c"].indexOf(k) > -1) { e.preventDefault(); warn(); return false; }
+    if (mod && ["c", "x", "u", "s", "p"].indexOf(k) > -1) { e.preventDefault(); warn(); return false; }
+  }, { capture: true });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("img, video").forEach(function (el) { el.draggable = false; });
+  });
+
+  console.log("%c© 2026 וובס — כל הזכויות שמורות · webs.co.il",
+    "background:#0F6E63;color:#fff;padding:6px 12px;border-radius:4px;font-size:13px");
+})();
+</script>
+<!-- ===== סוף בלוק זכויות יוצרים ===== -->
+
+</body>
+</html>

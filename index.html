@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="copyright" content="© 2026 וובס. כל הזכויות שמורות.">
+<meta name="author" content="וובס">
+<meta name="rights" content="All Rights Reserved">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קורס AI — כל חומרי הלמידה</title>
+<meta name="description" content="שלושה שיעורים, מצגות, סרטון ואינפוגרפיקה. הכל במקום אחד.">
+
+<!-- ↓↓↓ אחרי ההעלאה לשרת, החליפי את הכתובת הזו בכתובת האמיתית של התיקייה ↓↓↓ -->
+<meta property="og:url" content="https://EXAMPLE.CO.IL/ai-course/">
+<meta property="og:image" content="https://EXAMPLE.CO.IL/ai-course/media/future-of-work.png">
+<meta property="og:title" content="קורס AI — כל חומרי הלמידה">
+<meta property="og:description" content="שלושה שיעורים, מצגות, סרטון ואינפוגרפיקה. הכל במקום אחד.">
+<meta property="og:type" content="website">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Suez+One&family=Assistant:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --ink:#16192B;
+  --paper:#E9EAEE;
+  --card:#FFFFFF;
+  --pine:#0F6E63;
+  --pine-deep:#0A4F47;
+  --amber:#F2B705;
+  --muted:#6B7280;
+  --line:#D3D6DE;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Assistant',system-ui,sans-serif;
+  line-height:1.6;
+  padding:0 20px 64px;
+}
+.wrap{max-width:760px;margin:0 auto}
+
+/* ---------- כותרת ---------- */
+header{padding:56px 0 40px}
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;letter-spacing:.14em;
+  color:var(--pine);text-transform:uppercase;
+  display:flex;align-items:center;gap:10px;margin-bottom:18px;
+}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+h1{
+  font-family:'Suez One',serif;
+  font-size:clamp(32px,8vw,54px);
+  line-height:1.15;font-weight:400;
+  letter-spacing:-.01em;
+}
+h1 mark{background:linear-gradient(transparent 62%,var(--amber) 62%);padding:0 2px}
+.lede{margin-top:14px;font-size:17px;color:var(--muted);max-width:46ch}
+
+/* ---------- כותרות מקטע ---------- */
+.section-head{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 16px;
+  display:flex;align-items:center;gap:10px;
+}
+.section-head::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* ---------- מסלול השיעורים ---------- */
+.track{position:relative;padding-inline-start:0;margin-bottom:52px}
+.track::before{
+  content:"";position:absolute;top:22px;bottom:22px;inset-inline-end:19px;
+  width:2px;background:var(--line);
+}
+.step{
+  position:relative;display:flex;align-items:flex-start;gap:16px;
+  padding:14px 0;text-decoration:none;color:inherit;
+}
+.dot{
+  flex:0 0 40px;height:40px;border-radius:50%;
+  background:var(--card);border:2px solid var(--pine);
+  display:grid;place-items:center;position:relative;z-index:1;
+  font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--pine);
+  transition:background .18s ease,color .18s ease;
+}
+.step-body{
+  flex:1;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:14px 16px;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.step-title{font-weight:700;font-size:18px}
+.step-meta{font-size:14px;color:var(--muted);margin-top:2px}
+.step:hover .step-body,.step:focus-visible .step-body{
+  transform:translateX(-4px);
+  box-shadow:0 6px 20px rgba(22,25,43,.10);
+  border-color:var(--pine);
+}
+.step:hover .dot{background:var(--pine);color:#fff}
+
+/* ---------- אריחי חומרים ---------- */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:52px}
+.tile{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:18px 16px 16px;text-decoration:none;color:inherit;display:block;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.tile:hover,.tile:focus-visible{
+  transform:translateY(-3px);
+  box-shadow:0 8px 22px rgba(22,25,43,.10);
+  border-color:var(--pine);
+}
+.tag{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--pine);display:block;margin-bottom:8px;
+}
+.tile h3{font-size:17px;font-weight:700;line-height:1.35}
+.tile p{font-size:14px;color:var(--muted);margin-top:6px}
+.tile.wide{grid-column:1 / -1}
+
+/* ---------- נגן וידאו ---------- */
+.video-card{
+  background:var(--ink);border-radius:14px;overflow:hidden;margin-bottom:52px;
+}
+.video-card video{display:block;width:100%;background:#000}
+.video-cap{padding:14px 18px;color:#C9CCD8;font-size:14px}
+.video-cap strong{color:#fff;display:block;font-size:17px;font-weight:700}
+
+/* ---------- פוטר ---------- */
+footer{
+  border-top:1px solid var(--line);padding-top:22px;
+  font-size:14px;color:var(--muted);text-align:center;
+}
+footer a{color:var(--pine)}
+.legal-lead{margin-bottom:20px}
+.legal{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:18px 20px;text-align:start;font-size:13px;line-height:1.7;color:var(--muted);
+}
+.legal p + p{margin-top:10px}
+.legal strong{
+  color:var(--ink);font-family:'IBM Plex Mono',monospace;
+  font-size:12px;letter-spacing:.04em;
+}
+
+/* ---------- נגישות ותנועה ---------- */
+a:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:12px}
+.reveal{opacity:0;transform:translateY(10px);animation:rise .5s ease forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .reveal{animation:none;opacity:1;transform:none}
+  *{transition:none!important}
+}
+@media (max-width:520px){
+  .tiles{grid-template-columns:1fr}
+  header{padding:40px 0 32px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="reveal">
+  <div class="eyebrow">קורס בינה מלאכותית · 2026</div>
+  <h1>כל חומרי הקורס,<br><mark>במקום אחד</mark></h1>
+  <p class="lede">שלושה שיעורים לפי הסדר, ולצידם מצגות, סרטון ואינפוגרפיקה לצפייה חופשית. אפשר לפתוח מהנייד, בלי הורדה ובלי סיסמה.</p>
+</header>
+
+<h2 class="section-head">המסלול · שלושה שיעורים</h2>
+<nav class="track reveal" style="animation-delay:.08s">
+
+  <a class="step" href="lessons/01-intro.html">
+    <span class="dot">01</span>
+    <span class="step-body">
+      <span class="step-title">מבוא לבינה מלאכותית</span>
+      <span class="step-meta">מה זה AI, איך זה עובד ולמה זה רלוונטי לעבודה שלנו</span>
+    </span>
+  </a>
+
+  <a class="step" href="lessons/02-applications.html">
+    <span class="dot">02</span>
+    <span class="step-body">
+      <span class="step-title">תחומי היישום של הבינה המלאכותית</span>
+      <span class="step-meta">איפה ה-AI כבר עובד היום, בתעשיות ובמקצועות שונים</span>
+    </span>
+  </a>
+
+  <a class="step" href="lessons/03-llm-chatgpt.html">
+    <span class="dot">03</span>
+    <span class="step-body">
+      <span class="step-title">מודלי שפה והיכרות עם ChatGPT</span>
+      <span class="step-meta">איך כותבים פרומפט טוב ומקבלים תוצאה שימושית</span>
+    </span>
+  </a>
+
+</nav>
+
+<h2 class="section-head">סרטון פתיחה</h2>
+<div class="video-card reveal" style="animation-delay:.16s">
+  <video controls preload="metadata" playsinline poster="media/future-of-work.png">
+    <source src="media/ai-2026.mp4" type="video/mp4">
+    הדפדפן שלך לא תומך בנגן הווידאו. <a href="media/ai-2026.mp4">להורדת הסרטון</a>
+  </video>
+  <div class="video-cap">
+    <strong>בינה מלאכותית 2026</strong>
+    סקירה קצרה לפני שמתחילים את השיעור הראשון
+  </div>
+</div>
+
+<h2 class="section-head">חומרים נלווים</h2>
+<div class="tiles reveal" style="animation-delay:.24s">
+
+  <a class="tile wide" href="media/future-of-work.png">
+    <span class="tag">אינפוגרפיקה</span>
+    <h3>עתיד העבודה בעידן ה-AI</h3>
+    <p>שוק תעסוקה בשני מסלולים: התמקצעות מול דמוקרטיזציה. נפתח כתמונה מלאה להגדלה.</p>
+  </a>
+
+  <a class="tile" href="extras/ai-at-work.html">
+    <span class="tag">מצגת</span>
+    <h3>AI בעבודה</h3>
+    <p>מהפכת ChatGPT בארגון</p>
+  </a>
+
+  <a class="tile" href="extras/job-market-2026.html">
+    <span class="tag">מצגת</span>
+    <h3>השפעות ה-AI על שוק העבודה</h3>
+    <p>שינויים, אתיקה ורגולציה</p>
+  </a>
+
+  <a class="tile" href="extras/national-seal.html">
+    <span class="tag">סימולציה</span>
+    <h3>החותמת הלאומית</h3>
+    <p>מיתוג, תרבות ואיכות טכנולוגית</p>
+  </a>
+
+  <a class="tile" href="extras/ai-tournament.html">
+    <span class="tag">תרגול</span>
+    <h3>טורניר ה-AI הגדול</h3>
+    <p>מהדורה למקצוענים</p>
+  </a>
+
+</div>
+
+<footer>
+  <p class="legal-lead">שאלה או תקלה בפתיחת קובץ? כתבו לכרמית בוואטסאפ ונחזור אליכם.</p>
+  <div class="legal">
+    <p><strong>© 2026 וובס · כל הזכויות שמורות</strong></p>
+    <p>כל התכנים בעמוד זה ובעמודים המקושרים אליו, לרבות הטקסטים, המצגות, הסרטונים, האינפוגרפיקות, העיצוב והקוד, הם קניינה הבלעדי של וובס ומוגנים בזכויות יוצרים לפי חוק זכות יוצרים, תשס״ח-2007.</p>
+    <p>החומרים נמסרים למשתתפי הקורס לצורכי למידה אישית בלבד. אין להעתיק, לשכפל, להפיץ, לפרסם, לתרגם, להקרין בפומבי, להעמיד לרשות הציבור או לעשות שימוש מסחרי בתכנים או בחלק מהם, בכל אמצעי שהוא, ללא אישור מראש ובכתב מוובס.</p>
+  </div>
+</footer>
+
+</div>
+
+
+
+
+<!-- ===== זכויות יוצרים והגנת תוכן — נוסף אוטומטית ===== -->
+<style>
+  ::selection { background: rgba(242,183,5,.45); color: #16192B; }
+  img, video { -webkit-user-drag: none; user-drag: none; }
+  #cr-badge {
+    position: fixed; inset-inline-start: 12px; bottom: 10px;
+    z-index: 2147483647; pointer-events: none;
+    font-family: 'Assistant', Arial, sans-serif;
+    font-size: 11px; line-height: 1.4; direction: rtl;
+    color: #16192B; background: rgba(255,255,255,.78);
+    border: 1px solid rgba(22,25,43,.14); border-radius: 7px;
+    padding: 4px 9px; backdrop-filter: blur(4px);
+    max-width: 78vw; opacity: .82;
+  }
+  @media print {
+    body::before {
+      content: "© 2026 וובס · כל הזכויות שמורות · webs.co.il";
+      position: fixed; inset: 0; z-index: 9999;
+      display: grid; place-items: center;
+      font-size: 46px; color: rgba(15,110,99,.14);
+      transform: rotate(-28deg); pointer-events: none;
+    }
+  }
+</style>
+
+<div id="cr-badge">© 2026 וובס · כל הזכויות שמורות</div>
+
+<script>
+(function () {
+  "use strict";
+  var NOTICE = "התוכן מוגן בזכויות יוצרים © 2026 וובס. העתקה, הפצה או שימוש מסחרי אסורים ללא אישור בכתב.";
+  var shown = false;
+  function warn() {
+    if (shown) return;
+    shown = true;
+    setTimeout(function () { shown = false; }, 2500);
+    var t = document.createElement("div");
+    t.textContent = NOTICE;
+    t.setAttribute("style",
+      "position:fixed;inset-inline:16px;top:16px;z-index:2147483647;direction:rtl;" +
+      "font-family:Assistant,Arial,sans-serif;font-size:14px;line-height:1.5;" +
+      "background:#16192B;color:#fff;padding:12px 16px;border-radius:10px;" +
+      "box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:520px;margin-inline:auto;text-align:center");
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2400);
+  }
+
+  ["contextmenu", "dragstart", "copy", "cut"].forEach(function (evt) {
+    document.addEventListener(evt, function (e) {
+      e.preventDefault();
+      if (evt === "contextmenu" || evt === "copy" || evt === "cut") warn();
+      return false;
+    }, { capture: true });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var k = (e.key || "").toLowerCase();
+    var mod = e.ctrlKey || e.metaKey;
+    if (k === "f12") { e.preventDefault(); warn(); return false; }
+    if (mod && e.shiftKey && ["i", "j", "c"].indexOf(k) > -1) { e.preventDefault(); warn(); return false; }
+    if (mod && ["c", "x", "u", "s", "p"].indexOf(k) > -1) { e.preventDefault(); warn(); return false; }
+  }, { capture: true });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("img, video").forEach(function (el) { el.draggable = false; });
+  });
+
+  console.log("%c© 2026 וובס — כל הזכויות שמורות · webs.co.il",
+    "background:#0F6E63;color:#fff;padding:6px 12px;border-radius:4px;font-size:13px");
+})();
+</script>
+<!-- ===== סוף בלוק זכויות יוצרים ===== -->
+
+</body>
+</html>

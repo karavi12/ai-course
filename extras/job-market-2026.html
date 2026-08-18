@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+<meta name="copyright" content="© 2026 וובס. כל הזכויות שמורות.">
+<meta name="author" content="וובס">
+<meta name="rights" content="All Rights Reserved">
+    <title>השפעות הבינה המלאכותית - מצגת</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+        .slide { display: none; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 80%; max-width: 800px; text-align: center; }
+        .active { display: block; }
+        h1 { color: #2c3e50; }
+        ul { text-align: right; line-height: 1.8; }
+        button { margin-top: 20px; padding: 10px 20px; cursor: pointer; background: #3498db; color: white; border: none; border-radius: 5px; }
+        .code-box { background: #2d3436; color: #fab1a0; padding: 15px; border-radius: 5px; text-align: left; direction: ltr; }
+    </style>
+</head>
+<body>
+
+<div id="s1" class="slide active">
+    <h1>השפעות הבינה המלאכותית על שוק העבודה (2026)</h1>
+    <p>סקירה של השפעות טרנספורמטיביות, אתיקה ורגולציה.</p>
+    <button onclick="show(2)">המשך</button>
+</div>
+
+<div id="s2" class="slide">
+    <h2>שינויים בשוק העבודה</h2>
+    <ul>
+        <li><b>שוק דו-מסלולי:</b> משרות הופכות למורכבות יותר מול "דמוקרטיזציה" של מיומנויות.</li>
+        <li><b>חשיבות האנושיות:</b> אמפתיה, שיקול דעת ומנהיגות כערך עליון.</li>
+        <li><b>אתגרים:</b> רגולציה גלובלית, צריכת אנרגיה וזיופים עמוקים (Deepfakes).</li>
+    </ul>
+    <button onclick="show(1)">חזור</button>
+    <button onclick="show(3)">המשך</button>
+</div>
+
+<div id="s3" class="slide">
+    <h2>הסבר על ChatGPT</h2>
+    <p>ChatGPT הוא כלי מבוסס מודלי שפה גדולים (LLM) המסוגל לעבד מידע, לכתוב קוד ולייצר תוכן יצירתי.</p>
+    <div class="code-box">
+        prompt: "סכם את השפעות ה-AI על עולם התעסוקה ב-3 נקודות"
+    </div>
+    <button onclick="show(2)">חזור</button>
+    <button onclick="show(4)">תרגול</button>
+</div>
+
+<div id="s4" class="slide">
+    <h2>תרגול מעשי</h2>
+    <p>נסה לבקש מה-ChatGPT את הפעולה הבאה:</p>
+    <p><i>"פעל כמומחה לאתיקה בבינה מלאכותית. כתוב 3 עקרונות לשימוש בטוח ב-AI במקום העבודה."</i></p>
+    <p><b>טיפ:</b> ככל שתהיה ספציפי יותר בהנחיות (Role, Task, Context), כך תקבל תוצאה איכותית יותר.</p>
+    <button onclick="show(3)">חזור</button>
+</div>
+
+<script>
+    function show(n) {
+        document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+        document.getElementById('s' + n).classList.add('active');
+    }
+</script>
+
+
+<!-- ===== זכויות יוצרים והגנת תוכן — נוסף אוטומטית ===== -->
+<style>
+  ::selection { background: rgba(242,183,5,.45); color: #16192B; }
+  img, video { -webkit-user-drag: none; user-drag: none; }
+  #cr-badge {
+    position: fixed; inset-inline-start: 12px; bottom: 10px;
+    z-index: 2147483647; pointer-events: none;
+    font-family: 'Assistant', Arial, sans-serif;
+    font-size: 11px; line-height: 1.4; direction: rtl;
+    color: #16192B; background: rgba(255,255,255,.78);
+    border: 1px solid rgba(22,25,43,.14); border-radius: 7px;
+    padding: 4px 9px; backdrop-filter: blur(4px);
+    max-width: 78vw; opacity: .82;
+  }
+  @media print {
+    body::before {
+      content: "© 2026 וובס · כל הזכויות שמורות · webs.co.il";
+      position: fixed; inset: 0; z-index: 9999;
+      display: grid; place-items: center;
+      font-size: 46px; color: rgba(15,110,99,.14);
+      transform: rotate(-28deg); pointer-events: none;
+    }
+  }
+</style>
+
+<div id="cr-badge">© 2026 וובס · כל הזכויות שמורות</div>
+
+<script>
+(function () {
+  "use strict";
+  var NOTICE = "התוכן מוגן בזכויות יוצרים © 2026 וובס. העתקה, הפצה או שימוש מסחרי אסורים ללא אישור בכתב.";
+  var shown = false;
+  function warn() {
+    if (shown) return;
+    shown = true;
+    setTimeout(function () { shown = false; }, 2500);
+    var t = document.createElement("div");
+    t.textContent = NOTICE;
+    t.setAttribute("style",
+      "position:fixed;inset-inline:16px;top:16px;z-index:2147483647;direction:rtl;" +
+      "font-family:Assistant,Arial,sans-serif;font-size:14px;line-height:1.5;" +
+      "background:#16192B;color:#fff;padding:12px 16px;border-radius:10px;" +
+      "box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:520px;margin-inline:auto;text-align:center");
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2400);
+  }
+
+  ["contextmenu", "dragstart", "copy", "cut"].forEach(function (evt) {
+    document.addEventListener(evt, function (e) {
+      e.preventDefault();
+      if (evt === "contextmenu" || evt === "copy" || evt === "cut") warn();
+      return false;
+    }, { capture: true });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var k = (e.key || "").toLowerCase();
+    var mod = e.ctrlKey || e.metaKey;
+    if (k === "f12") { e.preventDefault(); warn(); return false; }
+    if (mod && e.shiftKey && ["i", "j", "c"].indexOf(k) > -1) { e.preventDefault(); warn(); return false; }
+    if (mod && ["c", "x", "u", "s", "p"].indexOf(k) > -1) { e.preventDefault(); warn(); return false; }
+  }, { capture: true });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("img, video").forEach(function (el) { el.draggable = false; });
+  });
+
+  console.log("%c© 2026 וובס — כל הזכויות שמורות · webs.co.il",
+    "background:#0F6E63;color:#fff;padding:6px 12px;border-radius:4px;font-size:13px");
+})();
+</script>
+<!-- ===== סוף בלוק זכויות יוצרים ===== -->
+
+</body>
+</html>

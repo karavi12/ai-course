@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+<meta name="copyright" content="© 2026 וובס. כל הזכויות שמורות.">
+<meta name="author" content="וובס">
+<meta name="rights" content="All Rights Reserved">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>טורניר ה-AI הגדול - מהדורה למקצוענים</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* יסודות עיצוב - מותאם במיוחד להקרנה במקרן (Light Mode בעל ניגודיות גבוהה) */
+        :root {
+            --bg-page: #f1f5f9;
+            --bg-slide: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --accent-blue: #1d4ed8;
+            --accent-emerald: #059669;
+            --accent-amber: #d97706;
+            --accent-rose: #be123c;
+            --border-light: #e2e8f0;
+            --code-bg: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: 'Assistant', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* גודל קבוע מושלם למצגות מקרן 1280x720 */
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            background-color: var(--bg-slide);
+            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.08);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 45px 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-container.active {
+            display: flex;
+        }
+
+        /* כותרת השקף */
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .slide-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slide-category {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background-color: #eff6ff;
+            color: var(--accent-blue);
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .content-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 15px;
+        }
+
+        /* סידור פנימי - גרידים וטורים */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        /* תיבות מידע וצבעים למשימות */
+        .info-box {
+            background-color: #f8fafc;
+            border-right: 5px solid var(--accent-blue);
+            padding: 20px;
+            border-radius: 4px;
+        }
+
+        .info-box.challenge {
+            background-color: #fffbeb;
+            border-right-color: var(--accent-amber);
+        }
+
+        .info-box.gold {
+            background-color: #f0fdf4;
+            border-right-color: var(--accent-emerald);
+        }
+
+        .info-box h3 {
+            margin: 0 0 10px 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .info-box.challenge h3 {
+            color: var(--accent-amber);
+        }
+
+        .info-box.gold h3 {
+            color: var(--accent-emerald);
+        }
+
+        /* תיבות קוד ופרומפטים מעוצבות */
+        .prompt-box {
+            font-family: 'Fira Code', monospace;
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 15px;
+            font-size: 14px;
+            direction: ltr;
+            text-align: left;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        /* כותרת תחתונה קבועה לשקף */
+        .slide-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-light);
+            padding-top: 15px;
+            margin-top: 15px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* מערכת בקרה תחתונה קבועה */
+        .global-navigation {
+            position: fixed;
+            bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background-color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-light);
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background-color: #e2e8f0;
+            border: none;
+            color: var(--text-main);
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--accent-blue);
+            color: #ffffff;
+        }
+
+        .nav-indicator {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        /* טיימר מובנה פיזית */
+        .global-timer {
+            position: fixed;
+            top: 15px;
+            left: 20px;
+            background-color: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: var(--accent-rose);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 18px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        .slide-selector {
+            background-color: #f1f5f9;
+            border: 1px solid var(--border-light);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* טבלאות נתונים ומפרטים */
+        table.spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table.spec-table th, table.spec-table td {
+            border: 1px solid var(--border-light);
+            padding: 10px 12px;
+            text-align: right;
+            font-size: 14px;
+        }
+
+        table.spec-table th {
+            background-color: #f8fafc;
+            font-weight: 700;
+        }
+
+        /* תגיות כלי AI */
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .tag-chatgpt { background-color: #10a37f; }
+        .tag-claude { background-color: #d97706; }
+        .tag-gemini { background-color: #2563eb; }
+        .tag-copilot { background-color: #4f46e5; }
+    </style>
+</head>
+<body>
+
+    <!-- טיימר עליון מובנה -->
+    <div class="global-timer" id="timerContainer">
+        <i class="fa-solid fa-clock"></i>
+        <span id="timerText">00:00</span>
+    </div>
+
+    <!-- שקף 1: פתיח ומבנה המפגש -->
+    <div class="slide-container active" id="slide1">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-rocket"></i> טורניר ה-AI הגדול: כלי נשק למנהלים ומומחים</h2>
+            <span class="slide-category">מבוא</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p style="font-size: 20px; font-weight: 700; color: var(--accent-blue);">ברוכים הבאים ל-4 שעות של זיקוק טכנולוגי ללא פילטרים.</p>
+                    <p>היום לא נדבר על מתכונים לעוגות או מיילים גנריים של חג שמח. נלמד את הפיזיקה והמתמטיקה שמאחורי מודלי השפה, ונראה איך להפוך אותם למכפיל כוח קריטי בעבודה היומיומית שלכם מהנייד ומהמחשב.</p>
+                    <div class="info-box" style="margin-top: 20px;">
+                        <h3>📋 מבנה המפגש:</h3>
+                        <ul>
+                            <li><strong>חלק א' (שעה 1):</strong> הפיזיקה של ה-AI ומלחמות השקרים של מנועי החיפוש.</li>
+                            <li><strong>חלק ב' (שעה 2):</strong> הנדסה הפוכה וניהול זיכרון (Context Windows).</li>
+                            <li><strong>חלק ג' (שעה 3):</strong> סריקה חזותית ופירוק מסמכים אגרסיבי.</li>
+                            <li><strong>חלק ד' (שעה 4):</strong> משבר חדר המלחמה הגדול והכרזת המנצחים.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="info-box challenge" style="height: 100%;">
+                    <h3>🏆 חוקי המשחק (לזוגות):</h3>
+                    <p>הכיתה מחולקת לזוגות עבודה. לאורך המפגש נערוך 7 משימות תחרותיות נגד השעון.</p>
+                    <p>בסיום כל משימה, הזוג שיציג את התשובה והפרומפט המתוחכמים ביותר שמשיגים את תוצאת השני - יצבור נקודות על הלוח הפיזי.</p>
+                    <p style="font-weight: 700; color: var(--accent-rose); margin-top: 15px;">המנצחים בסוף היום מקבלים פטור רשמי ממטלות שבועיות!</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>מנחה: מומחה טכנולוגיית AI</span>
+            <span>שקף 1 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 2: תיאוריה 1 - השקר הגדול של "בינה" -->
+    <div class="slide-container" id="slide2">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-brain"></i> שבירת מיתוסים: בינה מלאכותית היא לא יצור חושב</h2>
+            <span class="slide-category">תיאוריה ומדע</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p><strong>האמת המדעית:</strong> מודל שפה גדול (LLM) לא חושב, לא מרגיש, ואין לו מושג מהי "אמת".</p>
+                    <p>מתמטית, מודל שפה הוא <strong>אלגוריתם סטטיסטי לחיזוי הטוקן (המילה או חלקי המילה) הבא</strong> בהסתמך על מיליארדי פרמטרים שלמדו מטקסטים קודמים.</p>
+                    <div class="info-box" style="margin-top: 20px;">
+                        <h3>💡 למה זה קריטי עבורכם?</h3>
+                        <p>אם תתייחסו אליו כמו למנוע חיפוש חכם, תקבלו ממוצע סטטיסטי בנאלי (או הזיות). אם תתייחסו אליו כאל מעבד מילים מתקדם ומכונת הנדסה ווקטורית - הוא יעשה עבורכם ניסים.</p>
+                    </div>
+                </div>
+                <div class="info-box challenge">
+                    <h3>❌ מה לא מספרים לכם בחדשות?</h3>
+                    <ul>
+                        <li><strong>הטיות מסחריות:</strong> מודלים נוטים להמליץ על מוצרים מסוימים בגלל השפעות הדרכה ואינטרסים מסחריים מובנים.</li>
+                        <li><strong>הזיות נפוצות:</strong> המודל תמיד יעדיף להמציא תשובה שנשמעת משכנעת ורהוטה מאשר להגיד "אני לא יודע".</li>
+                        <li><strong>עצלנות מובנית:</strong> אם תתנו לו פקודה קצרה, הוא יענה לכם בתבנית הגנרית ביותר שלמדה מהאינטרנט.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>מבט עומק מדעי</span>
+            <span>שקף 2 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 3: תיאוריה 2 - פירוק הטוקניזציה -->
+    <div class="slide-container" id="slide3">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-cut"></i> מתמטיקה של טוקנים ולמה עברית יקרה פי 3</h2>
+            <span class="slide-category">תיאוריה ומדע</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p>מודלים לא קוראים אותיות או מילים שלמות. הם מפרקים טקסטים לחלקים הנקראים <strong>טוקנים (Tokens)</strong>.</p>
+                    <p>טוקן ממוצע באנגלית שווה בערך ל-4 תווים (כ-0.75 מילה). מודלים עברו אופטימיזציה לספרייה האנגלית.</p>
+                    <div class="info-box" style="margin-top: 20px;">
+                        <h3>🌍 אנומליית השפה העברית:</h3>
+                        <p>עברית נחשבת לשפה חסרת משאבים (Low-Resource). בגלל זה, המודל מפרק מילים בעברית לתתי-טוקנים קטנים מאוד (לפעמים כל אות היא טוקן).</p>
+                    </div>
+                </div>
+                <div class="info-box challenge">
+                    <h3>⚠️ המשמעות הכלכלית והביצועית:</h3>
+                    <ul>
+                        <li>מכתב בעברית תופס <strong>פי 3 עד פי 4 יותר טוקנים</strong> מאותו מכתב בדיוק באנגלית!</li>
+                        <li>אתם מגיעים למגבלת הזיכרון (Context Window) של הנייד פי 4 יותר מהר.</li>
+                        <li>המודל עובד לאט יותר ומבצע יותר טעויות לוגיות בעברית.</li>
+                    </ul>
+                    <p style="font-weight: 700; color: var(--accent-amber); margin-top: 15px;">🔑 טיפ זהב: משימות ניתוח מורכבות שלחו באנגלית, ובקשו את התוצר הסופי בעברית!</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>הבנת עלויות זיכרון</span>
+            <span>שקף 3 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 4: משימה 1 - חשיפת השקרים השיווקיים -->
+    <div class="slide-container" id="slide4">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-hourglass-start"></i> משימה 1: פיצוח הבלוף השיווקי (15 דקות)</h2>
+            <span class="slide-category">משימה תחרותית</span>
+        </div>
+        <div class="content-area">
+            <div class="info-box challenge">
+                <h3>🔍 האתגר: להפשיט את הצעות הערך מפרסומות ממומנות</h3>
+                <p>כאשר אתם מחפשים בגוגל מידע על ספק שירות, מערכת תוכנה למשרד או יעד השקעה - אתם מוצפים בתוצאות ממומנות וכתבות יח"צ שעברו אופטימיזציית מנועי חיפוש (SEO).</p>
+                <p>עליכם לגרום ל-<strong>Gemini</strong> או ל-<strong>ChatGPT (עם חיפוש מובנה ברשת)</strong> לסנן את כל הרעש השיווקי ולחלץ עבורכם תלונות משתמשים אמיתיות מפורומים מקצועיים בלבד.</p>
+            </div>
+            <p><strong>המשימה לזוגות:</strong> בחרו מערכת CRM מוכרת (למשל Salesforce, HubSpot) או דגם של מחשב נייד פופולרי. כתבו פרומפט שיסרוק את הרשת ויחזיר דוח חסרונות כואבים בלבד.</p>
+            <p style="font-weight: 700; color: var(--accent-rose);">⏱️ לחצו על כפתור הטיימר למטה כדי להתחיל את הספירה לאחור של 15 הדקות!</p>
+        </div>
+        <div class="slide-footer">
+            <span>משימה 1 מתוך 7</span>
+            <span>שקף 4 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 5: תשובת זהב משימה 1 -->
+    <div class="slide-container" id="slide5">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-trophy"></i> תשובת הזהב למשימה 1 (פיצוח הבלוף השיווקי)</h2>
+            <span class="slide-category">תשובת מודל</span>
+        </div>
+        <div class="content-area">
+            <p>כדי לעקוף את מנגנוני ה-SEO הממומנים בגוגל, הפרומפט שלכם חייב להכיל הגדרות שלילת אינטרסים ברורות ודיוק מקורות.</p>
+            <div class="prompt-box">
+"Search the live web specifically on Reddit, Quora, and independent technology forums regarding Salesforce CRM API limitations. Ignore all official Salesforce documentation, sponsor articles, and PR releases. Provide a markdown table of the top 3 complaints from real enterprise administrators, what specific scale triggers each issue, and a recommended workaround for each."</div>
+            <div class="info-box gold" style="margin-top: 15px;">
+                <h3>📊 פלט הזהב הצפוי בנייד שלכם:</h3>
+                <table class="spec-table">
+                    <tr>
+                        <th>התלונה המרכזית</th>
+                        <th>נקודת הקריסה (Scale)</th>
+                        <th>מעקף ופתרון אסטרטגי</th>
+                    </tr>
+                    <tr>
+                        <td>חסימת קריאות API יומיות (Rate Limiting)</td>
+                        <td>מעל 100,000 קריאות ממערכות חיצוניות</td>
+                        <td>יישום מנגנון הזרמת מידע אסינכרוני (Bulk API) או קאשינג מקומי.</td>
+                    </tr>
+                    <tr>
+                        <td>סרבול קיצוני בהתאמת שדות מותאמים אישית</td>
+                        <td>בניהול צוותים גלובליים מעל 50 משתמשים</td>
+                        <td>הגדרת קטלוג מטא-דאטה מוקדם דרך כלי צד שלישי לפני ההטמעה.</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>למידה מפתרונות קצה</span>
+            <span>שקף 5 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 6: תיאוריה 3 - השוואת ענקי ה-AI -->
+    <div class="slide-container" id="slide6">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-balance-scale"></i> השוואת ענקי ה-AI: בחירת כלי הנשק הנכון במכשיר שלכם</h2>
+            <span class="slide-category">תיאוריה ומדע</span>
+        </div>
+        <div class="content-area">
+            <p>לכל מודל שפה יש "אישיות אלגוריתמית" שונה שנובעת מנתוני האימון ופילוסופיית הסינון של החברה המפתחת.</p>
+            <table class="spec-table">
+                <thead>
+                    <tr>
+                        <th>מערכת ובעלים</th>
+                        <th>חוזק מרכזי בגרסה החינמית</th>
+                        <th>מגבלה כואבת בנייד</th>
+                        <th>התאמה למשימה יומיומית</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="tag tag-chatgpt">ChatGPT</span> (OpenAI)</td>
+                        <td>שיחה קולית זורמת (Advanced Voice), מהירות תגובה פנומנלית.</td>
+                        <td>בגרסה החינמית החיבור לרשת מוגבל ואיטי יחסית.</td>
+                        <td>סימולציות, משא ומתן קולי, סיעור מוחות מהיר.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag tag-claude">Claude</span> (Anthropic)</td>
+                        <td>כתיבה ברמה פסיכולוגית מדהימה, הבנת רגשות ואמפתיה, ניתוח קוד.</td>
+                        <td>מכסה יומית קטנה מאוד בגרסה החינמית (נחסם מהר).</td>
+                        <td>ניסוח מיילים רגישים, ניתוח מסמכים מורכבים מבחינה משפטית.</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag tag-gemini">Gemini</span> (Google)</td>
+                        <td>חיבור מושלם לכלים של גוגל, עדכניות רשת מקסימלית, עיבוד תמונות מעולה.</td>
+                        <td>נוטה להזיות חיוביות ורצון יתר לרצות את המשתמש.</td>
+                        <td>מחקר שוק מהיר, השוואת מחירים, תרגום וסריקת מסמכים חזותיים.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="slide-footer">
+            <span>ארסנל הכלים</span>
+            <span>שקף 6 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 7: תיאוריה 4 - הבנת חלון ההקשר -->
+    <div class="slide-container" id="slide7">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-memory"></i> חלון ההקשר (Context Window) ותופעת "האובדן באמצע"</h2>
+            <span class="slide-category">תיאוריה ומדע</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p><strong>חלון ההקשר הוא זיכרון העבודה לטווח קצר של ה-AI.</strong> הוא נמדד בטוקנים.</p>
+                    <p>כאשר אתם מנהלים שיחה ארוכה מאוד בנייד, המודל מתחיל לשכוח את ההתחלה של השיחה כדי לפנות מקום להמשך.</p>
+                    <div class="info-box" style="margin-top: 15px;">
+                        <h3>📉 תופעת "אובדן באמצע" (Lost in the Middle):</h3>
+                        <p>מחקרים מראים שמודלים מנתחים מעולה את תחילת הפרומפט ואת סופו, אבל נוטים להתעלם או לפספס מידע קריטי שנמצא בתוך האמצע של מסמכים ארוכים.</p>
+                    </div>
+                </div>
+                <div class="info-box challenge">
+                    <h3>🛠️ איך לעקוף את זה מעשית?</h3>
+                    <ul>
+                        <li><strong>שיטת המיקוד:</strong> אל תעלו קובץ של 100 עמודים ותבקשו סיכום כללי. פרקו אותו לפרקים והעלו כל פעם פרק אחד.</li>
+                        <li><strong>מיקום הוראות מפתח:</strong> שימו את ההנחיות הכי חשובות שלכם (למשל: "אל תמציא נתונים" או "הצג לי תוצאה בטבלה בלבד") <strong>בסוף הפרומפט</strong> ולא בתחילתו.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>ניהול זיכרון נכון</span>
+            <span>שקף 7 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 8: משימה 2 - הנדסת פרומפטים הפוכה -->
+    <div class="slide-container" id="slide8">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-hourglass-start"></i> משימה 2: הנדסת פרומפטים הפוכה (20 דקות)</h2>
+            <span class="slide-category">משימה תחרותית</span>
+        </div>
+        <div class="content-area">
+            <div class="info-box challenge">
+                <h3>🔄 האתגר: להפסיק לעבוד בשביל ה-AI, ולתת לו לעבוד בשבילכם</h3>
+                <p>טעות נפוצה היא ניסיונות מייגעים לנסח משימות ארוכות ומסובכות בנייד. ה-AI הרבה יותר טוב בניסוח דרישות מאיתנו.</p>
+                <p>עליכם להשתמש ב-<strong>Claude</strong> או ב-<strong>ChatGPT</strong> ולגרום להם "לראיין" אתכם שאלות עומק קשות, כדי שהם בעצמם יזקקו את המשימה ויבנו לכם תוכנית עבודה מושלמת ללא מאמץ מצידכם.</p>
+            </div>
+            <p><strong>המשימה לזוגות:</strong> בחרו פרויקט או משבר עבודה אמיתי שלכם מהשבוע האחרון. כתבו "מטא-פרומפט" שיכריח את המודל לנהל איתכם תשאול אסטרטגי צעד אחר צעד.</p>
+            <p style="font-weight: 700; color: var(--accent-rose);">⏱️ לחצו על הטיימר והתחילו את המשימה בזוגות!</p>
+        </div>
+        <div class="slide-footer">
+            <span>משימה 2 מתוך 7</span>
+            <span>שקף 8 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 9: תשובת זהב משימה 2 -->
+    <div class="slide-container" id="slide9">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-trophy"></i> תשובת הזהב למשימה 2 (הנדסת פרומפטים הפוכה)</h2>
+            <span class="slide-category">תשובת מודל</span>
+        </div>
+        <div class="content-area">
+            <p>במקום לכתוב פרומפט שלם, השתמשו בפרומפט הבא כדי להפוך את המודל ליועץ אגרסיבי שמנהל אתכם:</p>
+            <div class="prompt-box">
+"I want to build a bulletproof client retention plan for my consulting business, which is facing high-interest rate pressures. You are a senior partner at McKinsey. Do not write the plan yet. Instead, ask me 5 highly strategic questions, one by one. Wait for my answer to each question before asking the next. Once you have all 5 answers, deliver the final plan."</div>
+            <div class="info-box gold" style="margin-top: 15px;">
+                <h3>🛡️ מהלך הראיון המושלם מהנייד שלכם:</h3>
+                <ul>
+                    <li><strong>שאלה 1 של Claude:</strong> "מהו אחוז נטישת הלקוחות (Churn Rate) הממוצע שלכם ברבעון האחרון?"</li>
+                    <li><strong>תשובה קצרה שלכם:</strong> "12% בשלושה חודשים."</li>
+                    <li><strong>שאלה 2 של Claude:</strong> "האם הנטישה מרוכזת בלקוחות קטנים או בלקוחות עוגן גדולים?" וכן הלאה.</li>
+                </ul>
+                <p style="margin-top: 10px;"><strong>התוצאה:</strong> ה-AI בונה תוכנית ספציפית ומדויקת להחריד בהסתמך על נתוני האמת שלכם, ולא סתם רשימת עצות כללית מהאינטרנט.</p>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>למידה מפתרונות קצה</span>
+            <span>שקף 9 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 10: תיאוריה 5 - הזיות סטטיסטיות ואיך למנוע אותן -->
+    <div class="slide-container" id="slide10">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-ghost"></i> האמת על "הזיות" (Hallucinations) ומדוע הן קורות</h2>
+            <span class="slide-category">תיאוריה ומדע</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p>מודל שפה שואף תמיד לרצות את המשתמש ולספק טקסט בעל **זרימה והקשר מושלמים**.</p>
+                    <p>כאשר חסר לו מידע, במקום לעצור, הוא משתמש בסטטיסטיקה כדי לייצר טקסט שנשמע מקצועי להפליא, אך הוא שקרי לחלוטין (למשל: המצאת חוקים משפטיים, מחקרים מדעיים שלא היו או נתונים פיננסיים).</p>
+                </div>
+                <div class="info-box challenge">
+                    <h3>🛡️ 3 דרכים אלגוריתמיות למנוע הזיות לחלוטין:</h3>
+                    <ul>
+                        <li><strong>שימוש בסימוכין (Grounding):</strong> הכריחו את המודל להסתמך על קובץ שהעליתם בלבד: <span style="font-family: monospace; font-weight: 700;">"Use ONLY the uploaded PDF to answer. If the answer is not in the document, say explicitly that you don't know."</span></li>
+                        <li><strong>מנגנון מחשבה מוקדם (Chain of Thought):</strong> בקשו מהמודל להסביר את שלבי העבודה שלו לפני שליפת התשובה: <span style="font-family: monospace; font-weight: 700;">"Explain your thinking step-by-step before outputting the final numbers."</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>שליטה באמינות מידע</span>
+            <span>שקף 10 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 11: תיאוריה 6 - שימוש נכון בחיפוש חי (RAG) -->
+    <div class="slide-container" id="slide11">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-search"></i> מלחמות מנועי החיפוש הלא-ממוסחרים (RAG)</h2>
+            <span class="slide-category">תיאוריה ומדע</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p>האינטגרציה בין מנועי חיפוש ל-AI נקראת <strong>RAG (Retrieval-Augmented Generation)</strong>.</p>
+                    <p>המודל קורא את השאלה שלכם, מחפש את התוצאות הראשונות באינטרנט, מזין אותן לתוך חלון ההקשר שלו, ומתוכן מרכיב לכם תשובה מסוכמת.</p>
+                </div>
+                <div class="info-box challenge">
+                    <h3>⚠️ איפה המלכודת הגדולה?</h3>
+                    <p>אם התוצאות הראשונות באינטרנט הן שקריות או ממומנות, ה-AI שלכם יסכם לכם שקר מתוחכם. </p>
+                    <p style="font-weight: 700; color: var(--accent-blue);">פתרון: השתמשו ב-Perplexity או ב-Gemini והכריחו אותם לסרוק רק אתרים בעלי סיומת אקדמית או ממשלתית (כמו .gov או .edu).</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>טקטיקת מחקר</span>
+            <span>שקף 11 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 12: משימה 3 - סורק השקרים הפיננסיים והחוזים -->
+    <div class="slide-container" id="slide12">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-hourglass-start"></i> משימה 3: צייד המלכודות והאותיות הקטנות (25 דקות)</h2>
+            <span class="slide-category">משימה תחרותית</span>
+        </div>
+        <div class="content-area">
+            <div class="info-box challenge">
+                <h3>📄 האתגר: להפוך את המצלמה של הנייד לעורך דין עוין</h3>
+                <p>חוזים והצעות מחיר מספקים נכתבים עם מלכודות מובנות ואותיות קטנות שרובנו מפספסים בגלל עייפות או חוסר הבנה משפטית.</p>
+                <p>עליכם לצלם או להעלות מסמך רשמי אמיתי (חוזה שכירות, הצעת מחיר, תנאי שימוש או פוליסת ביטוח) לתוך <strong>Gemini</strong> או <strong>ChatGPT</strong> ולנתח אותו באגרסיביות.</p>
+            </div>
+            <p><strong>המשימה לזוגות:</strong> צלמו דף ממסמך רשמי שיש לכם בכיס או בתיק. הריצו פרומפט אקטיבי שיזהה מלכודות, חוסר איזון משפטי וניסוחים לרעתכם.</p>
+            <p style="font-weight: 700; color: var(--accent-rose);">⏱️ לחצו על הטיימר והתחילו את משימת סריקת המסמכים!</p>
+        </div>
+        <div class="slide-footer">
+            <span>משימה 3 מתוך 7</span>
+            <span>שקף 12 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 13: תשובת זהב משימה 3 -->
+    <div class="slide-container" id="slide13">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-trophy"></i> תשובת הזהב למשימה 3 (צייד המלכודות)</h2>
+            <span class="slide-category">תשובת מודל</span>
+        </div>
+        <div class="content-area">
+            <p>פרומפט מנצח שמכריח את מודל הראייה (Vision) של ה-AI להילחם בשבילכם במקום לסכם:</p>
+            <div class="prompt-box">
+"Analyze this image of a contract. Act as an extremely cynical legal auditor whose sole mission is to protect me. Locate and list:
+1. Three hidden cost risks or automatic renewal traps.
+2. Two clauses that are asymmetric or unfavorable to me.
+3. Generate 3 precise, uncomfortable questions I should present to the other party to renegotiate this contract."</div>
+            <div class="info-box gold" style="margin-top: 15px;">
+                <h3>🔍 תוצאות אמת שמצילות את הכיס שלכם:</h3>
+                <ul>
+                    <li><strong>זיהוי מלכודת:</strong> "סעיף 8.2 מציין עליית מחיר אוטומטית של 15% בכל שנה ללא צורך בהודעה מוקדמת."</li>
+                    <li><strong>חוסר איזון:</strong> "לספק יש זכות לבטל את החוזה בהתראה של 14 יום, בעוד שאתה מחויב להתראה של 90 יום מראש."</li>
+                    <li><strong>שאלה קשוחה למשא ומתן:</strong> "האם ניתן להשוות את תנאי הביטול כך ששני הצדדים ייהנו מהתראה שווה של 45 ימים?"</li>
+                </ul>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>למידה מפתרונות קצה</span>
+            <span>שקף 13 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 14: תיאוריה 7 - מודלי Vision -->
+    <div class="slide-container" id="slide14">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-eye"></i> איך מודלי Vision "רואים" מסמכים באמת?</h2>
+            <span class="slide-category">תיאוריה ומדע</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p>כאשר אתם מעלים תמונה ל-AI, הוא לא משתמש בטכנולוגיית OCR (זיהוי תווים אופטי) פשוטה של פעם.</p>
+                    <p>הוא מחלק את התמונה ל**גריד של וקטורים חזותיים (Patches)** ומנתח אותם במקביל למילים המקיפות אותם.</p>
+                </div>
+                <div class="info-box challenge">
+                    <h3>💡 מדוע זה משנה לכם את העבודה?</h3>
+                    <ul>
+                        <li>הוא מסוגל לפענח <strong>גרפים ודיאגרמות</strong>, ולא רק טקסט נקי.</li>
+                        <li>הוא יכול להשוות בין שתי תמונות של הצעות מחיר ולמצוא הבדלי שורות בשבריר שנייה.</li>
+                        <li><strong>מגבלה:</strong> אל תעלו תמונות מטושטשות או עם זוויות תאורה קשות - זה גורם לעיוותים וקריאה שגויה של מספרים פיננסיים!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>טכנולוגיית ראייה ממוחשבת</span>
+            <span>שקף 14 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 15: תיאוריה 8 - אסימטריית הפרומפטים -->
+    <div class="slide-container" id="slide15">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-yin-yang"></i> חוק האסימטריה של הפרומפטים: קל לכתוב, קשה לבצע</h2>
+            <span class="slide-category">תיאוריה ומדע</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p><strong>כלל הפיזיקה של ה-AI:</strong> האנרגיה שאתם משקיעים בניסוח ובמיקוד הפרומפט קובעת את איכות עיבוד הנתונים של המודל.</p>
+                    <p>פרומפט גנרי כמו "תכתוב לי מייל מכירות" ייצר תשובה משמימה וקיטשית שלמדה ממיליוני בלוגים גרועים באינטרנט.</p>
+                </div>
+                <div class="info-box challenge">
+                    <h3>🔑 4 פרמטרי החובה בכל פרומפט של מקצוענים:</h3>
+                    <ol>
+                        <li><strong>תפקיד (Role):</strong> "תתנהג כרואה חשבון קשוח" או "מומחה סייבר".</li>
+                        <li><strong>הקשר (Context):</strong> "עבור חברת תוכנה קטנה בישראל".</li>
+                        <li><strong>מגבלות (Constraints):</strong> "ללא מילים שיווקיות כמו 'מהפכני', 'ייחודי', 'חדשני'".</li>
+                        <li><strong>פורמט רצוי (Format):</strong> "טבלה בת 3 עמודות עם שורת סיכום".</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>חוקי כתיבה מתקדמים</span>
+            <span>שקף 15 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 16: משימה 4 - משחק הסימולציה הקולית -->
+    <div class="slide-container" id="slide16">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-hourglass-start"></i> משימה 4: סימולטור הבוס או הלקוח הזועם (15 דקות)</h2>
+            <span class="slide-category">משימה תחרותית</span>
+        </div>
+        <div class="content-area">
+            <div class="info-box challenge">
+                <h3>🎤 האתגר: לשרוד משא ומתן קשוח בלייב קולי</h3>
+                <p>שימוש במודל הקולי של <strong>ChatGPT (Advanced Voice Mode)</strong> מאפשר לכם לתרגל תרחישים קשים של שיחות עבודה, פיטורין או ניהול משברים עוד לפני שפתחתם את הפה מול הבנאדם האמיתי.</p>
+                <p>עליכם לבחור דמות של לקוח שרוצה לבטל איתכם חוזה בשל חריגה קטנה בזמנים, ולגרום ל-AI לאתגר אתכם קולית.</p>
+            </div>
+            <p><strong>המשימה לזוגות:</strong> הפעילו את המצב הקולי, תנו ל-AI הנחיה ברורה לשחק את הלקוח הסחטן, ונהלו שיחת הגנה במשך 5 דקות. הזוג שיציג פתרון יצירתי שעצר את הביטול - יזכה בניקוד!</p>
+            <p style="font-weight: 700; color: var(--accent-rose);">⏱️ הפעילו טיימר והתחילו בסימולציות הקוליות בחדר!</p>
+        </div>
+        <div class="slide-footer">
+            <span>משימה 4 מתוך 7</span>
+            <span>שקף 16 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 17: תשובת זהב משימה 4 -->
+    <div class="slide-container" id="slide17">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-trophy"></i> תשובת הזהב למשימה 4 (סימולציה קולית)</h2>
+            <span class="slide-category">תשובת מודל</span>
+        </div>
+        <div class="content-area">
+            <p>ההנחיה הקולית המדויקת שיש להקריא או להזין ל-ChatGPT כדי לבצע סימולציית שטח קשוחה ויעילה:</p>
+            <div class="prompt-box">
+"Act as an extremely frustrated and aggressive B2B client named David, who wants to cancel our contract because our software update was delayed by 3 days. Do not make it easy for me. Challenge my justifications, demand financial refunds, and speak in a short, impatient tone. Start the conversation now by saying: 'I am so tired of these delays, I want to terminate the agreement immediately.'"</div>
+            <div class="info-box gold" style="margin-top: 15px;">
+                <h3>🛡️ טקטיקת ההתמודדות שתוביל לניצחון בסימולציה:</h3>
+                <ul>
+                    <li><strong>שבירת הלחץ:</strong> הודו בטעות מיד (אל תתווכחו על ה-3 ימים) ופתחו באמפתיה כדי להוריד את גובה הלהבות של ה-AI.</li>
+                    <li><strong>פיצוי לא פיננסי:</strong> הציעו תמיכת VIP חינמית למשך חודש במקום החזר כספי.</li>
+                    <li><strong>התקדמות אקטיבית:</strong> הכריחו את ה-AI להגדיר מה יחזיר לו את האמון בחברה שלכם.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>למידה מפתרונות קצה</span>
+            <span>שקף 17 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 18: שילוב כלי AI בניהול זמן -->
+    <div class="slide-container" id="slide18">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-tasks"></i> שילוב ה-AI ביום-יום להפחתת 40% מעומס המשימות</h2>
+            <span class="slide-category">תיאוריה ומדע</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p>הטעות המרכזית של מנהלים היא שימוש ב-AI באופן נקודתי רק כשיש להם "בעיה מיוחדת".</p>
+                    <p>מקצוענים מטמיעים את ה-AI כחלק קבוע משרשרת הפעולות (Workflows) של ניהול המשרד והחיים האישיים.</p>
+                </div>
+                <div class="info-box challenge">
+                    <h3>💡 ניהול שרשרת משימות אוטומטית (Pipeline):</h3>
+                    <ul>
+                        <li><strong>בוקר:</strong> העלאת הקלטה קולית של סיעור המוחות בדרך לעבודה ל-Claude וקבלת סיכום משימות לביצוע.</li>
+                        <li><strong>צהריים:</strong> Gemini סורק הצעות מחיר ומסמן נקודות למיקוח.</li>
+                        <li><strong>ערב:</strong> ChatGPT מנסח את הדוחות השבועיים למנהלים בהתבסס על נקודות קצרות שרשמתם בנייד במהלך היום.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>ניהול זמן ושרשראות ערך</span>
+            <span>שקף 18 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 19: תיאוריה 10 - שימוש ב-Copilot ביום יום -->
+    <div class="slide-container" id="slide19">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-laptop-code"></i> סודות Copilot: איך לגייס אותו לעבודה בתוך אופיס</h2>
+            <span class="slide-category">תיאוריה ומדע</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p><span class="tag tag-copilot">Copilot</span> של מיקרוסופט נבנה במיוחד עבור העולם הארגוני והמשרדי.</p>
+                    <p>היתרון הכי גדול שלו הוא הגישה הישירה שלו לקבצים הפנימיים שלכם בתוך OneDrive או כלי ה-Office שלכם בנייד ובמחשב.</p>
+                </div>
+                <div class="info-box challenge">
+                    <h3>🛠️ איך להשתמש בו נכון (בלי לשלם שקל):</h3>
+                    <ul>
+                        <li>השתמשו באפליקציית Copilot בנייד כדי לסכם מצגות ארוכות ישירות מתוך המייל שלכם.</li>
+                        <li>בקשו ממנו להשוות קובץ אקסל ישן לקובץ חדש ולמצוא שינויים במגמות המכירה.</li>
+                        <li><strong>אזהרה:</strong> לעולם אל תעלו מידע ארגוני מסווג ומזהה לגרסאות הציבוריות והחינמיות של מודלי השפה!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>כלים ארגוניים</span>
+            <span>שקף 19 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 20: משימה 5 - חילוץ נתונים אקטיבי מטבלאות וגרפים -->
+    <div class="slide-container" id="slide20">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-hourglass-start"></i> משימה 5: חילוץ וניתוח נתונים מגרף מורכב (20 דקות)</h2>
+            <span class="slide-category">משימה תחרותית</span>
+        </div>
+        <div class="content-area">
+            <div class="info-box challenge">
+                <h3>📈 האתגר: למצוא את האנומליות הפיננסיות שמתחבאות בגרף</h3>
+                <p>ספקים ושותפים עסקיים מציגים לנו לעיתים גרפים יפים של "רווחים" או "ביצועים" שמסלפים את הנתונים האמיתיים באמצעות קנה מידה מעוות או השמטת פרטים.</p>
+                <p>עליכם למצוא תמונה של גרף פיננסי או טבלת אקסל מורכבת ברשת (או להשתמש בדוגמה של החברה שלכם), ולהעלות אותה ל-<strong>Gemini</strong> כדי לחשוף את השקר הסטטיסטי.</p>
+            </div>
+            <p><strong>המשימה לזוגות:</strong> הריצו פרומפט שיפרק את התמונה החזותית לנתונים מספריים נקיים ויעריך את אמינותם המתמטית.</p>
+            <p style="font-weight: 700; color: var(--accent-rose);">⏱️ לחצו על הטיימר והתחילו בפיצוח הנתונים החזותיים!</p>
+        </div>
+        <div class="slide-footer">
+            <span>משימה 5 מתוך 7</span>
+            <span>שקף 20 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 21: תשובת זהב משימה 21 -->
+    <div class="slide-container" id="slide21">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-trophy"></i> תשובת הזהב למשימה 5 (חילוץ נתונים מגרף)</h2>
+            <span class="slide-category">תשובת מודל</span>
+        </div>
+        <div class="content-area">
+            <p>הפרומפט המדויק להפעלת מנגנון זיהוי חזותי מתקדם וניתוח מגמות סטטיסטיות לאיתור הונאות מידע:</p>
+            <div class="prompt-box">
+"Extract all raw numerical data from this financial chart image and reconstruct it into a markdown table. Check if the mathematical percentages sum up to exactly 100%. Highlight any visual scale manipulation, such as non-zero Y-axis baseline, and identify the true performance decline hidden by the visualization."</div>
+            <div class="info-box gold" style="margin-top: 15px;">
+                <h3>🛡️ ממצאי אמת שתוכנה כזו חושפת בשבילך:</h3>
+                <ul>
+                    <li><strong>חשיפת מניפולציה:</strong> "ציר ה-Y אינו מתחיל מאפס אלא מ-80%, מה שגורם לירידה קטנה של 2% במכירות להיראות כמו קריסה קטסטרופלית של 50%."</li>
+                    <li><strong>טעות מתמטית מובנית:</strong> "עמודות הנתונים המיוצגות באחוזים מסתכמות ל-104% במקום 100%, מה שמעיד על חישוב כפול או נתונים מזויפים."</li>
+                </ul>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>למידה מפתרונות קצה</span>
+            <span>שקף 21 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 22: תיאוריה 11 - מתי אסור להשתמש ב-AI -->
+    <div class="slide-container" id="slide22">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-ban"></i> גבולות היכולת: מתי אסור לכם להשתמש ב-AI?</h2>
+            <span class="slide-category">תיאוריה ומדע</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p>למרות ההתלהבות, יש משימות שבהן שימוש בבינה מלאכותית מבוססת מודלי שפה הוא חסר אחריות ומסוכן.</p>
+                    <p>הבנת הגבולות הללו תמנע מכם תביעות משפטיות, אובדן לקוחות וטעויות חישוב מביכות.</p>
+                </div>
+                <div class="info-box challenge">
+                    <h3>❌ 3 תרחישי אסון לשימוש ב-AI:</h3>
+                    <ul>
+                        <li><strong>מתמטיקה וחישובים מורכבים:</strong> מודלי שפה אינם מחשבונים. הם מנחשים את התשובה סטטיסטית! לחישובים קשים השתמשו אך ורק בכלים ייעודיים כמו Python או Excel.</li>
+                        <li><strong>נתונים חסויים של חברות:</strong> העלאת מידע פיננסי פנימי או פטנטים לא מאושרים לכלים הציבוריים החינמיים מאמנת את המודל ועלולה לדלוף למתחרים שלכם!</li>
+                        <li><strong>ייעוץ רפואי או משפטי סופי:</strong> המודל לא יישא באחריות על החלטות הרות גורל.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>ניהול סיכונים</span>
+            <span>שקף 22 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 23: תיאוריה 12 - פרטיות ואבטחת מידע -->
+    <div class="slide-container" id="slide23">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-shield-halved"></i> סייבר ואבטחת מידע: לאן הפרומפטים שלכם הולכים?</h2>
+            <span class="slide-category">תיאוריה ומדע</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p>בכל פעם שאתם כותבים הודעה בגרסאות החינמיות של הכלים, המידע נשמר בשרתים של ענקיות הטכנולוגיה (OpenAI, Google, Microsoft).</p>
+                    <p>מידע זה עובר תהליך של **תיוג ואימון חוזר (RLHF)** על ידי עובדים חיצוניים שיכולים לראות את הטקסט שרשמתם.</p>
+                </div>
+                <div class="info-box challenge">
+                    <h3>🛡️ איך להגן על עצמכם ועל הארגון שלכם?</h3>
+                    <ul>
+                        <li><strong>ביטול אימון בהגדרות:</strong> כנסו להגדרות הפרטיות באפליקציה (Privacy Settings) וכבו את האופציה של "שפר את המודל באמצעות היסטוריית הצ'אטים שלי".</li>
+                        <li><strong>אנונימיזציה של נתונים:</strong> החליפו שמות של לקוחות אמיתיים לשמות בדויים (למשל "לקוח א'") ומחקו מספרים מזהים לפני שליחת המסמך ל-AI.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>אבטחת מידע</span>
+            <span>שקף 23 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 24: משימה 6 - ניסוח מכתב ניהולי רגיש במיוחד -->
+    <div class="slide-container" id="slide24">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-hourglass-start"></i> משימה 6: ניסוח פסיכולוגי של מכתב ניהולי רגיש (15 דקות)</h2>
+            <span class="slide-category">משימה תחרותית</span>
+        </div>
+        <div class="content-area">
+            <div class="info-box challenge">
+                <h3>✉️ האתגר: לכתוב מכתב פיטורין או הודעה קשה ללא כעס וטינה</h3>
+                <p>ניסוח הודעות קשות לעובדים או ללקוחות דורש רמת דיפלומטיה ואמפתיה גבוהה במיוחד. מילה אחת לא נכונה עלולה להוביל לתביעות לשון הרע או קריסת יחסי העבודה במשרד.</p>
+                <p>עליכם להשתמש ב-<strong>Claude</strong> (הכלי המוביל בעולם בניסוחים פסיכולוגיים ורגישים) כדי לנסח הודעה על קיצוצים רוחביים בשכר העובדים בשל המשק, תוך שמירה על מוטיבציה.</p>
+            </div>
+            <p><strong>המשימה לזוגות:</strong> כתבו פרומפט מתקדם שכולל הגדרת קהל יעד פנימי, טון דיבור מדויק ואיסור שימוש בקלישאות שיווקיות ומנכרות.</p>
+            <p style="font-weight: 700; color: var(--accent-rose);">⏱️ לחצו על הטיימר והתחילו לנסח את מכתב המנהיגות שלכם!</p>
+        </div>
+        <div class="slide-footer">
+            <span>משימה 6 מתוך 7</span>
+            <span>שקף 24 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 25: תשובת זהב משימה 25 -->
+    <div class="slide-container" id="slide25">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-trophy"></i> תשובת הזהב למשימה 6 (ניסוח מכתב ניהולי)</h2>
+            <span class="slide-category">תשובת מודל</span>
+        </div>
+        <div class="content-area">
+            <p>הפרומפט המקצועי להפעלת מנוע הניסוח האמפתי והממוקד של Claude למניעת התנגדויות עובדים:</p>
+            <div class="prompt-box">
+"Write a personal and sensitive internal email from the CEO to 30 senior employees regarding a temporary 8% salary reduction due to global market conditions. Act as an empathetic and highly experienced leader. Avoid corporate jargon, fake enthusiasm, or words like 'opportunity' or 'challenge'. Be honest, assume responsibility, and highlight that executive management is taking a 15% cut first to show solidarity."</div>
+            <div class="info-box gold" style="margin-top: 15px;">
+                <h3>🛡️ למה המכתב הזה מנצח את הטורניר?</h3>
+                <ul>
+                    <li><strong>כנות ללא מסכות:</strong> הוא פותח ישירות בנתון הבעייתי ללא "מריחת זמן" מעצבנת.</li>
+                    <li><strong>סולידריות ניהולית:</strong> הקיצוץ הגדול יותר שנלקח על ידי ההנהלה מעקר מיידית 90% מהכעס והתסכול של העובדים.</li>
+                    <li><strong>שימוש בשפה ישירה:</strong> הוא גורם לעובדים להרגיש שותפים למסע המשבר, ולא סתם שורות תקציב באקסל.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>למידה מפתרונות קצה</span>
+            <span>שקף 25 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 26: תיאוריה 13 - המעבר לסוכני AI -->
+    <div class="slide-container" id="slide26">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-robot"></i> העתיד כבר כאן: המעבר מפרומפטים פשוטים לסוכנים (Agents)</h2>
+            <span class="slide-category">תיאוריה ומדע</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p>העולם הטכנולוגי נע במהירות מכתיבת "הוראה פשוטה" (Prompt) למערכות של **סוכנים אוטונומיים (AI Agents)**.</p>
+                    <p>סוכן AI הוא מערכת שיכולה לקבל מטרה כללית (למשל: "תמצא לי את המשרד הכי זול להשכרה בתל אביב") ולפעול לבד כדי להשיג אותה.</p>
+                </div>
+                <div class="info-box challenge">
+                    <h3>⚙️ איך סוכן AI פועל מאחורי הקלעים?</h3>
+                    <ol>
+                        <li><strong>פירוק משימה:</strong> הוא מחלק את המטרה הגדולה ל-10 תתי-משימות קטנות.</li>
+                        <li><strong>שימוש בכלים:</strong> הוא גולש לבד באינטרנט, מפעיל מחשבון, ושולח שאילתות לשרתים.</li>
+                        <li><strong>ביקורת עצמית:</strong> הוא בודק את התוצאות של עצמו ומתקן טעויות ללא מעורבות אדם.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>מגמות טכנולוגיות</span>
+            <span>שקף 26 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 27: תיאוריה 14 - כלי עיצוב ומצגות -->
+    <div class="slide-container" id="slide27">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-palette"></i> כלי עיצוב, תמונות ומצגות AI: האשליה ומגבלות האמת</h2>
+            <span class="slide-category">תיאוריה ומדע</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p>כלים ליצירת תמונות ומצגות אוטומטיות (כמו DALL-E 3, Midjourney, Gamma) נראים מרהיבים במבט ראשון.</p>
+                    <p>אבל בעבודה משרדית ועסקית אמיתית, הם לרוב מייצרים תוצרים גנריים שלא מתאימים בדיוק למותג או לתוכן הספציפי שאתם צריכים להעביר.</p>
+                </div>
+                <div class="info-box challenge">
+                    <h3>💡 הדרך הנכונה לשילוב ויזואלי בעבודה:</h3>
+                    <ul>
+                        <li>השתמשו ב-AI כדי לייצר <strong>קונספטים ורעיונות בלבד (Storyboards)</strong>, ולא מוצר מוגמר ללקוח קצה.</li>
+                        <li>אל תיתנו למחולל המצגות לכתוב את הטקסטים שלכם! כתבו את הטקסט בעצמכם והשתמשו ב-AI רק לצורך אופטימיזציית עיצוב וסידור בלוקים.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>כלים ויזואליים</span>
+            <span>שקף 27 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 28: משימה 7 - חדר המלחמה הגדול (פינאלה) -->
+    <div class="slide-container" id="slide28">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-fire"></i> משימה 7 (פינאלה הטורניר): הצלת החברה מקריסה (30 דקות)</h2>
+            <span class="slide-category">משימה תחרותית</span>
+        </div>
+        <div class="content-area">
+            <div class="info-box challenge">
+                <h3>🌋 האתגר הסופי של חדר המלחמה הארגוני</h3>
+                <p>המשבר התחיל: מתחרה ישיר שלכם השיק כלי מתקדם בחצי מחיר וגנב לכם 3 לקוחות מפתח ברבעון אחד. במקביל, שמועות על צמצומים דלפו וגרמו לחרדות ותסיסה פנימית בקרב הצוות שלכם במשרד.</p>
+                <p>יש לכם 30 דקות בדיוק וגישה חופשית לשלושת מודלי ה-AI בנייד שלכם כדי לגבש אסטרטגיית הגנה מנצחת.</p>
+            </div>
+            <p><strong>המשימה לזוגות:</strong> עליכם להציג: 1. אסטרטגיית בידול טכנולוגית (הסתמכו על Gemini לחקירה), 2. מכתב הרגעה חכם ומתוחכם לעובדים (כתבו ב-Claude), ו-3. שיטת שימור קולית ללקוחות (תורגל ב-ChatGPT).</p>
+            <p style="font-weight: 700; color: var(--accent-rose);">⏱️ זהו המאבק הסופי על התואר! הפעילו את הטיימר וצאו לקרב!</p>
+        </div>
+        <div class="slide-footer">
+            <span>משימה 7 מתוך 7</span>
+            <span>שקף 28 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 29: תשובת זהב משימה 29 -->
+    <div class="slide-container" id="slide29">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-trophy"></i> תשובת הזהב למשימה 7 (הצלת החברה)</h2>
+            <span class="slide-category">תשובת מודל</span>
+        </div>
+        <div class="content-area">
+            <p>שילוב אסטרטגי מושלם של שלושת הכלים שמביא לפתרון המשבר במהירות שיא:</p>
+            <div class="prompt-box">
+"Phase 1 (Gemini): Analyze competitor X's software features and extract all reviews highlighting their poor security or lack of direct offline support.
+Phase 2 (Claude): Draft a bulleted value-proposition guide for our sales team on how to pitch our local enterprise-grade 24/7 direct support to existing clients.
+Phase 3 (ChatGPT): Generate a short negotiation script to retain our biggest client, addressing their cost-saving needs without dropping our price."</div>
+            <div class="info-box gold" style="margin-top: 15px;">
+                <h3>📊 למה זהו הפתרון אסטרטגי המושלם?</h3>
+                <p>ה-AI לא מייעץ לכם להוריד מחיר (מה שהיה פוגע ברווחים שלכם), אלא מכוון אתכם למכור את <strong>נקודות התורפה של המתחרה הזול</strong> (חוסר תמיכה ישירה ורמת אבטחה ירודה) ומציל את החוזה שלכם בהצלחה.</p>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>למידה מפתרונות קצה</span>
+            <span>שקף 29 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 30: תיאוריה 15 - סיכום ארסנל הכלים למנהלים -->
+    <div class="slide-container" id="slide30">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-boxes-stacked"></i> סיכום ארסנל הכלים האולטימטיבי למנהלים מנצחים</h2>
+            <span class="slide-category">סיכום והערכה</span>
+        </div>
+        <div class="content-area">
+            <p>הבינה המלאכותית אינה משהו רחוק בעתיד - היא פועלת כבר עכשיו כשותף שקט ועוצמתי בכל מכשיר נייד.</p>
+            <div class="grid-3">
+                <div class="info-box">
+                    <h3 style="color: var(--accent-blue);"><i class="fa-solid fa-globe"></i> Gemini וחיפוש</h3>
+                    <p>משמש כמכונת חקירת שוק, בדיקת מתחרים מהירה, והצלבת נתונים פיננסיים עדכניים מהרשת בלייב.</p>
+                </div>
+                <div class="info-box gold">
+                    <h3 style="color: var(--accent-emerald);"><i class="fa-solid fa-pen-fancy"></i> Claude וניסוח</h3>
+                    <p>השותף שלכם לניסוחים רגישים, מניעת משברים אנושיים, וכתיבת קוד ואסטרטגיה ברמה הגבוהה ביותר.</p>
+                </div>
+                <div class="info-box challenge">
+                    <h3 style="color: var(--accent-amber);"><i class="fa-solid fa-microphone-lines"></i> ChatGPT ושיחה</h3>
+                    <p>מאפשר לכם לנהל סימולציות משא ומתן קוליות מהירות בדרך לפגישה מורכבת עם לקוח או עובד.</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>ארסנל מנצח</span>
+            <span>שקף 30 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 31: דף פניות וקבלת שאלות מהקהל -->
+    <div class="slide-container" id="slide31">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-comments"></i> שאלות ותשובות (Q&A) מהמשתתפים</h2>
+            <span class="slide-category">דיאלוג</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p style="font-size: 20px; font-weight: 700;">זה הזמן להעלות את הבעיות והאתגרים הספציפיים שלכם מהעבודה היומיומית במשרד או בחיים.</p>
+                    <p>נשמח לענות על שאלות בנושאי:</p>
+                    <ul>
+                        <li>אינטגרציה של מערכות AI פנימיות בתוך הארגון שלכם.</li>
+                        <li>פתרונות לבעיות של עמידה ברגולציה ופרטיות מידע (GDPR).</li>
+                        <li>איך להניע עובדים מבוגרים להשתמש בטכנולוגיה החדשה ללא פחד.</li>
+                    </ul>
+                </div>
+                <div class="info-box gold" style="height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+                    <i class="fa-solid fa-lightbulb" style="font-size: 60px; color: var(--accent-amber); margin-bottom: 20px;"></i>
+                    <h3>💡 אין שאלה קשה מדי עבור ה-AI</h3>
+                    <p>נצלו את הדקות האחרונות של המפגש כדי לפתור בעיות מורכבות ביחד עם המנחה על גבי המסך הראשי!</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>שיח פתוח</span>
+            <span>שקף 31 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 32: דף פרומפטים מוכנים להעתקה מהירה -->
+    <div class="slide-container" id="slide32">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-copy"></i> ערכת פרומפטים מוכנה להעתקה מהירה לנייד שלכם</h2>
+            <span class="slide-category">עזרים למנהלים</span>
+        </div>
+        <div class="content-area">
+            <p>שמרו את שלושת פרומפטי המפתח האלה בפתקים (Notes) בנייד שלכם, לשימוש חוזר בכל פעם שאתם נתקלים בבעיה בעבודה:</p>
+            <div class="grid-3">
+                <div class="info-box">
+                    <h3>1. פרומפט מחקר ללא יח"צ</h3>
+                    <div class="prompt-box" style="font-size: 11px; padding: 10px;">"Search Quora/Reddit for real consumer complaints about [X]. Strip all corporate PR and sponsor blogs. Give me a markdown list of actual downsides."</div>
+                </div>
+                <div class="info-box gold">
+                    <h3>2. פרומפט הראיון האסטרטגי</h3>
+                    <div class="prompt-box" style="font-size: 11px; padding: 10px;">"You are an executive consultant. Do not draft anything yet. First ask me 5 diagnostic questions one by one. Reconstruct my answers into a solid plan."</div>
+                </div>
+                <div class="info-box challenge">
+                    <h3>3. פרומפט איתור מלכודות</h3>
+                    <div class="prompt-box" style="font-size: 11px; padding: 10px;">"Analyze this image of a contract. Act as a cynical auditor. Locate 3 legal vulnerabilities or hidden costs, and suggest 3 renegotiation questions."</div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>ארגז כלים אישי</span>
+            <span>שקף 32 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 33: טבלת השוואה מסכמת ומעשית לכלים -->
+    <div class="slide-container" id="slide33">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-table"></i> טבלת עבודה מהירה: מתי משתמשים בכל כלי?</h2>
+            <span class="slide-category">עזרים למנהלים</span>
+        </div>
+        <div class="content-area">
+            <table class="spec-table">
+                <thead>
+                    <tr>
+                        <th>המשימה המשרדית</th>
+                        <th>הכלי האופטימלי</th>
+                        <th>הסיבה המדעית לבחירה</th>
+                        <th>דגש מיוחד ליישום</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>סריקה והשוואה של 3 הצעות מחיר מספקים שונים</td>
+                        <td><span class="tag tag-gemini">Gemini</span></td>
+                        <td>הבנה חזותית וקריאת טבלאות מצוינת בקבצים מרובים.</td>
+                        <td>צלמו את הדפים במצב מאוזן וברור ללא חיתוך.</td>
+                    </tr>
+                    <tr>
+                        <td>ניסוח מכתב תגובה ללקוח שאיים לפנות לערכאות משפטיות</td>
+                        <td><span class="tag tag-claude">Claude</span></td>
+                        <td>הבנה פסיכולוגית מעמיקה ומניעת הסלמה של קונפליקטים.</td>
+                        <td>הנחו את קלוד: "אל תתרפס, שמור על טון ממלכתי ואמפתי".</td>
+                    </tr>
+                    <tr>
+                        <td>הכנה קולית לקראת פגישת שכר קשה עם עובד דומיננטי</td>
+                        <td><span class="tag tag-chatgpt">ChatGPT</span></td>
+                        <td>מצב דיבור קולי דינמי ומתקדם בזמן אמת ללא השהייה.</td>
+                        <td>השתמשו באוזניות בדרך לעבודה כדי למנוע רעשי רקע.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="slide-footer">
+            <span>מפתח קבלת החלטות</span>
+            <span>שקף 33 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 34: אסטרטגיית המשך למידה עצמאית -->
+    <div class="slide-container" id="slide34">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-graduation-cap"></i> המשך הדרך: איך לא להישאר מאחור?</h2>
+            <span class="slide-category">סיכום והערכה</span>
+        </div>
+        <div class="content-area">
+            <div class="grid-2">
+                <div>
+                    <p style="font-size: 18px; font-weight: 700; color: var(--accent-blue);">עולם ה-AI משתנה בכל שבוע. מה שלמדתם היום יעבור שדרוג כבר בחודש הבא.</p>
+                    <p>כדי לשמור על היתרון התחרותי שלכם בשוק העבודה העולמי:</p>
+                    <div class="info-box" style="margin-top: 15px;">
+                        <h3>📚 3 הרגלי חובה למנהל המודרני:</h3>
+                        <ul>
+                            <li><strong>ניסוי שבועי:</strong> פעם בשבוע, קחו משימה משרדית שגרתית ונסו לבצע אותה אך ורק דרך ה-AI בנייד שלכם.</li>
+                            <li><strong>חברות קהילה:</strong> עקבו אחר פורומים מקצועיים או ערוצי יוטיוב של הנדסת פרומפטים כדי לגלות שיטות עבודה חדשות.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="info-box challenge" style="height: 100%; display: flex; flex-direction: column; justify-content: center;">
+                    <h3>🔥 זכרו את הכלל החשוב ביותר:</h3>
+                    <p style="font-size: 22px; font-weight: 800; line-height: 1.5; color: var(--accent-rose); text-align: center;">"AI לא יחליף אתכם. אבל מנהל שמשתמש ב-AI יחליף מנהל שלא משתמש בו!"</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <span>למידה מתמדת</span>
+            <span>שקף 34 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- שקף 35: הכרזת המנצחים ונעילת הטורניר -->
+    <div class="slide-container" id="slide35">
+        <div class="slide-header">
+            <h2 class="slide-title"><i class="fa-solid fa-trophy"></i> נעילת הטורניר: הכרזת הזוג המנצח!</h2>
+            <span class="slide-category">טקס סיום</span>
+        </div>
+        <div class="content-area" style="text-align: center; justify-content: center; align-items: center; gap: 30px;">
+            <i class="fa-solid fa-crown" style="font-size: 80px; color: var(--accent-amber);"></i>
+            <h1 style="font-size: 50px; margin: 0; color: var(--accent-blue);">מזל טוב לאלופי ה-AI החדשים!</h1>
+            <p style="font-size: 24px; max-width: 800px; margin: 0 auto; line-height: 1.6;">הוכחתם חשיבה אסטרטגית, יצירתיות פנומנלית ויכולת הנדסה ווקטורית מרשימה ביותר ישירות מהסמארטפון שלכם.</p>
+            <p style="font-weight: 700; color: var(--accent-rose); font-size: 20px;">הקפה של הבוקר עליכם, חוקי העבודה שלכם השתנו מהיום לנצח!</p>
+        </div>
+        <div class="slide-footer">
+            <span>טורניר ה-AI הגדול לסיומו</span>
+            <span>שקף 35 מתוך 35</span>
+        </div>
+    </div>
+
+    <!-- מערכת בקרה וניווט גלובלית -->
+    <div class="global-navigation">
+        <button class="nav-btn" onclick="prevSlide()"><i class="fa-solid fa-arrow-right"></i> הקודם</button>
+        <span class="nav-indicator" id="navIndicator">שקף 1 מתוך 35</span>
+        
+        <!-- סלקטור מהיר למעבר בין שקפים -->
+        <select class="slide-selector" id="slideSelect" onchange="jumpToSlide(this.value)">
+            <!-- יצירת אופציות לכל 35 השקפים -->
+        </select>
+        
+        <button class="nav-btn" onclick="nextSlide()">הבא <i class="fa-solid fa-arrow-left"></i></button>
+        <button class="nav-btn" style="background-color: #fee2e2; color: #dc2626;" onclick="triggerTimer(15)"><i class="fa-solid fa-clock"></i> 15 דק'</button>
+        <button class="nav-btn" style="background-color: #fee2e2; color: #dc2626;" onclick="triggerTimer(20)"><i class="fa-solid fa-clock"></i> 20 דק'</button>
+        <button class="nav-btn" style="background-color: #fee2e2; color: #dc2626;" onclick="triggerTimer(25)"><i class="fa-solid fa-clock"></i> 25 דק'</button>
+        <button class="nav-btn" style="background-color: #fee2e2; color: #dc2626;" onclick="triggerTimer(30)"><i class="fa-solid fa-clock"></i> 30 דק'</button>
+    </div>
+
+    <script {nonce}>
+        let currentSlide = 1;
+        const totalSlides = 35;
+        let timerInterval;
+
+        // בניית אופציות הבחירה לשקפים
+        const slideSelect = document.getElementById('slideSelect');
+        for (let i = 1; i <= totalSlides; i++) {
+            const option = document.createElement('option');
+            option.value = i;
+            option.textContent = `שקף ${i}`;
+            slideSelect.appendChild(option);
+        }
+
+        function updateNavigation() {
+            document.getElementById('navIndicator').textContent = `שקף ${currentSlide} מתוך ${totalSlides}`;
+            slideSelect.value = currentSlide;
+        }
+
+        function showSlide(index) {
+            if (index < 1 || index > totalSlides) return;
+            document.querySelectorAll('.slide-container').forEach(slide => {
+                slide.classList.remove('active');
+            });
+            document.getElementById(`slide${index}`).classList.add('active');
+            currentSlide = index;
+            updateNavigation();
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                showSlide(currentSlide + 1);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        function jumpToSlide(index) {
+            showSlide(parseInt(index));
+        }
+
+        // האזנה למקשי חיצים במקלדת לניווט מהיר
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                nextSlide(); // הבא (בעברית זה משמאל לימין)
+            } else if (event.key === 'ArrowRight') {
+                prevSlide(); // הקודם
+            }
+        });
+
+        // פונקציית הפעלת טיימר משימות
+        function triggerTimer(minutes) {
+            clearInterval(timerInterval);
+            let timeRemaining = minutes * 60;
+            const timerContainer = document.getElementById('timerContainer');
+            const timerText = document.getElementById('timerText');
+            
+            timerContainer.style.display = 'flex';
+            
+            timerInterval = setInterval(() => {
+                let mins = Math.floor(timeRemaining / 60);
+                let secs = timeRemaining % 60;
+                
+                mins = mins < 10 ? '0' + mins : mins;
+                secs = secs < 10 ? '0' + secs : secs;
+                
+                timerText.textContent = `${mins}:${secs}`;
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    timerText.textContent = "הזמן נגמר!";
+                    timerContainer.style.backgroundColor = '#fca5a5';
+                }
+                timeRemaining--;
+            }, 1000);
+        }
+    </script>
+
+<!-- ===== זכויות יוצרים והגנת תוכן — נוסף אוטומטית ===== -->
+<style>
+  ::selection { background: rgba(242,183,5,.45); color: #16192B; }
+  img, video { -webkit-user-drag: none; user-drag: none; }
+  #cr-badge {
+    position: fixed; inset-inline-start: 12px; bottom: 10px;
+    z-index: 2147483647; pointer-events: none;
+    font-family: 'Assistant', Arial, sans-serif;
+    font-size: 11px; line-height: 1.4; direction: rtl;
+    color: #16192B; background: rgba(255,255,255,.78);
+    border: 1px solid rgba(22,25,43,.14); border-radius: 7px;
+    padding: 4px 9px; backdrop-filter: blur(4px);
+    max-width: 78vw; opacity: .82;
+  }
+  @media print {
+    body::before {
+      content: "© 2026 וובס · כל הזכויות שמורות · webs.co.il";
+      position: fixed; inset: 0; z-index: 9999;
+      display: grid; place-items: center;
+      font-size: 46px; color: rgba(15,110,99,.14);
+      transform: rotate(-28deg); pointer-events: none;
+    }
+  }
+</style>
+
+<div id="cr-badge">© 2026 וובס · כל הזכויות שמורות</div>
+
+<script>
+(function () {
+  "use strict";
+  var NOTICE = "התוכן מוגן בזכויות יוצרים © 2026 וובס. העתקה, הפצה או שימוש מסחרי אסורים ללא אישור בכתב.";
+  var shown = false;
+  function warn() {
+    if (shown) return;
+    shown = true;
+    setTimeout(function () { shown = false; }, 2500);
+    var t = document.createElement("div");
+    t.textContent = NOTICE;
+    t.setAttribute("style",
+      "position:fixed;inset-inline:16px;top:16px;z-index:2147483647;direction:rtl;" +
+      "font-family:Assistant,Arial,sans-serif;font-size:14px;line-height:1.5;" +
+      "background:#16192B;color:#fff;padding:12px 16px;border-radius:10px;" +
+      "box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:520px;margin-inline:auto;text-align:center");
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2400);
+  }
+
+  ["contextmenu", "dragstart", "copy", "cut"].forEach(function (evt) {
+    document.addEventListener(evt, function (e) {
+      e.preventDefault();
+      if (evt === "contextmenu" || evt === "copy" || evt === "cut") warn();
+      return false;
+    }, { capture: true });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var k = (e.key || "").toLowerCase();
+    var mod = e.ctrlKey || e.metaKey;
+    if (k === "f12") { e.preventDefault(); warn(); return false; }
+    if (mod && e.shiftKey && ["i", "j", "c"].indexOf(k) > -1) { e.preventDefault(); warn(); return false; }
+    if (mod && ["c", "x", "u", "s", "p"].indexOf(k) > -1) { e.preventDefault(); warn(); return false; }
+  }, { capture: true });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("img, video").forEach(function (el) { el.draggable = false; });
+  });
+
+  console.log("%c© 2026 וובס — כל הזכויות שמורות · webs.co.il",
+    "background:#0F6E63;color:#fff;padding:6px 12px;border-radius:4px;font-size:13px");
+})();
+</script>
+<!-- ===== סוף בלוק זכויות יוצרים ===== -->
+
+</body>
+</html>
+```eof
+
+קובץ הקוד המלא והבלתי מצונזר של כל **35 השקפים** נמצא כעת בתיבת הקוד מעל.
+
+את יכולה ללחוץ על כפתור ה-Copy בצד ימין למעלה כדי להעתיק את כל הבלוק, לשמור אותו ישירות אצלך במחשב כקובץ בעל סיומת `.html`, והוא ייפתח וירוץ בצורה מדהימה בלייב על המקרן שלך. 
+
+המון בהצלחה בטורניר ה-AI, ומצטערת על התסכול הקודם!
